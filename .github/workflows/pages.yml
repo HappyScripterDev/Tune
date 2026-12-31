@@ -1,3 +1,4 @@
+# The branch gh-pages holds nothing but the folder website. GitHub Pages serves it.
 name: Website
 on:
   push:
@@ -5,34 +6,14 @@ on:
     paths: ['website/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  contents: write
+concurrency: pages
 jobs:
-  check:
+  publish:
     runs-on: ubuntu-latest
-    outputs:
-      on: ${{ steps.pages.outputs.on }}
-    steps:
-      - id: pages
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then echo "on=true" >> "$GITHUB_OUTPUT"
-          else echo "::warning::Pages is off. Settings, Pages, Source: GitHub Actions, then run this workflow again."; fi
-  deploy:
-    needs: check
-    if: needs.check.outputs.on
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: website }
-      - id: deploy
-        uses: actions/deploy-pages@v4
+        with: { fetch-depth: 0 }
+      - run: |
+          git subtree split --prefix website --branch site
+          git push origin site:gh-pages

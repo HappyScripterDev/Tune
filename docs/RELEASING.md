@@ -15,7 +15,7 @@ Installed copies ask GitHub every 15 minutes. People see a button and decide the
 
 ## The website
 
-[`pages.yml`](../.github/workflows/pages.yml) publishes the `website` folder after every change on `main`. It needs one click first: **Settings, Pages, Source: GitHub Actions**.
+[`pages.yml`](../.github/workflows/pages.yml) copies the `website` folder to the branch `gh-pages` after every change on `main`. GitHub Pages serves that branch.
 
 The page behind shared links is [`website/open`](../website/open).
 
