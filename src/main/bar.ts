@@ -1,0 +1,116 @@
+import { join } from 'node:path'
+import type { BarAction, BarState, LyricLine, Settings } from '@shared/types'
+import { BrowserWindow, ipcMain, screen } from 'electron'
+
+const WIDTH = 420
+const HEIGHT = 76
+/** Mit einer Zeile Lyrics darunter */
+const TALL = 110
+/** So nah an der Mitte oben rastet die Leiste ein */
+const SNAP = 24
+/** Tests bleiben ausserhalb des Bildschirms */
+const AWAY = process.env.KULISSE_TEST ? 20000 : 0
+const ACTIONS: BarAction[] = ['toggle', 'next', 'previous', 'like']
+type Point = { x: number; y: number }
+
+/** Kleine Leiste oben am Bildschirm, solange das Hauptfenster minimiert ist */
+export class Bar {
+  private readonly window: BrowserWindow
+  private state: BarState | null = null
+  private open = false
+  private tall = false
+  private at: Point = { x: 0, y: 0 }
+  private grabbed: Point | undefined
+  private hiding: NodeJS.Timeout | undefined
+  private shrinking: NodeJS.Timeout | undefined
+
+  constructor(private readonly main: BrowserWindow, preload: string, url: string, private readonly settings: () => Settings, private readonly moved: (at: Point | null) => void) {
+    this.window = new BrowserWindow({
+      width: WIDTH, height: HEIGHT, show: false, frame: false, transparent: true, resizable: false, maximizable: false, minimizable: false,
+      // Nimmt nie den Fokus, damit niemand mitten im Tippen unterbrochen wird
+      focusable: false, skipTaskbar: true, alwaysOnTop: true, title: 'Tune',
+      webPreferences: { preload: join(preload, 'bar.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false },
+    })
+    this.window.setAlwaysOnTop(true, 'pop-up-menu')
+    this.window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+    this.window.webContents.on('will-navigate', (event) => event.preventDefault())
+    const mine = (event: Electron.IpcMainEvent): boolean => !this.window.isDestroyed() && event.senderFrame === this.window.webContents.mainFrame
+    ipcMain.on('bar:do', (event, action: unknown) => {
+      if (!mine(event)) return
+      if (action === 'restore') {
+        main.restore()
+        main.focus()
+      } else if (ACTIONS.includes(action as BarAction)) main.webContents.send('bar:action', action)
+    })
+    ipcMain.on('bar:move', (event, dx: unknown, dy: unknown, done: unknown) => {
+      if (mine(event) && Number.isFinite(dx) && Number.isFinite(dy)) this.drag(dx as number, dy as number, done === true)
+    })
+    main.on('minimize', () => this.update())
+    for (const name of ['restore', 'show', 'focus'] as const) main.on(name as 'restore', () => this.update())
+    void this.window.loadURL(url)
+  }
+
+  show(state: BarState | null): void {
+    this.state = state
+    if (state && !this.window.isDestroyed()) this.window.webContents.send('bar:state', state)
+    this.update()
+  }
+
+  lyrics(lines: LyricLine[] | null): void {
+    if (this.window.isDestroyed()) return
+    this.tall = !!lines && lines.length > 0
+    clearTimeout(this.shrinking)
+    // Das Fenster waechst zuerst und schrumpft zuletzt, dazwischen bewegt sich die Leiste darin
+    if (this.tall) this.place(this.at)
+    else this.shrinking = setTimeout(() => !this.window.isDestroyed() && this.place(this.at), 260)
+    this.window.webContents.send('bar:lyrics', this.tall ? lines : null)
+  }
+
+  /** Oben in der Mitte des Bildschirms, auf dem Tune zuletzt war */
+  private home(): Point {
+    const { x, y, width } = screen.getDisplayMatching(this.main.getNormalBounds()).workArea
+    return { x: Math.round(x + (width - WIDTH) / 2), y }
+  }
+
+  /** Bleibt immer ganz auf einem Bildschirm, auch wenn einer inzwischen fehlt */
+  private place(to: Point): void {
+    const height = this.tall ? TALL : HEIGHT
+    const area = screen.getDisplayNearestPoint({ x: Math.round(to.x + WIDTH / 2), y: Math.round(to.y + HEIGHT / 2) }).workArea
+    const within = (v: number, from: number, room: number): number => Math.round(Math.min(from + room, Math.max(from, v)))
+    this.at = { x: within(to.x, area.x, area.width - WIDTH), y: within(to.y, area.y, area.height - height) }
+    // Mit fester Groesse, sonst waechst das Fenster bei skalierten Bildschirmen mit jedem Schritt
+    this.window.setBounds({ x: this.at.x - AWAY, y: this.at.y, width: WIDTH, height })
+  }
+
+  private drag(dx: number, dy: number, done: boolean): void {
+    this.grabbed ??= this.at
+    this.place({ x: this.grabbed.x + dx, y: this.grabbed.y + dy })
+    if (!done) return
+    this.grabbed = undefined
+    const area = screen.getDisplayNearestPoint(this.at).workArea
+    const middle = Math.round(area.x + (area.width - WIDTH) / 2)
+    if (Math.abs(this.at.x - middle) < SNAP && this.at.y - area.y < SNAP) this.place({ x: middle, y: area.y })
+    this.moved(this.at)
+  }
+
+  private update(): void {
+    if (this.window.isDestroyed()) return
+    const { bar, barAt } = this.settings()
+    const open = this.main.isMinimized() && this.state !== null && bar
+    if (open === this.open) return
+    this.open = open
+    clearTimeout(this.hiding)
+    this.grabbed = undefined
+    if (open) this.place(barAt ?? this.home())
+    // Nur am oberen Rand gleitet sie herein, sonst taucht sie an Ort und Stelle auf
+    this.window.webContents.send('bar:open', open, this.at.y === screen.getDisplayNearestPoint(this.at).workArea.y)
+    if (open) this.window.showInactive()
+    else this.hiding = setTimeout(() => !this.window.isDestroyed() && this.window.hide(), 220)
+  }
+
+  destroy(): void {
+    clearTimeout(this.hiding)
+    clearTimeout(this.shrinking)
+    if (!this.window.isDestroyed()) this.window.destroy()
+  }
+}

@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@import "@fontsource-variable/onest";
+@import "@fontsource-variable/martian-mono";
+
+@theme {
+  /* --u kommt aus useScale: 1 Einheit = 1 px bei 1280 x 720 */
+  --spacing: calc(var(--u) * 4);
+  --color-ground: #0b0c0f;
+  --color-ink: #f4f1ea;
+  --color-ink-2: rgb(244 241 234 / 0.78);
+  --color-ink-3: rgb(244 241 234 / 0.62);
+  --color-line: rgb(244 241 234 / 0.18);
+  --color-alert: #ff8a7a;
+  --font-sans: "Onest Variable", "Segoe UI Variable", "Yu Gothic UI", "Malgun Gothic", "Segoe UI Emoji", sans-serif;
+  --font-mono: "Martian Mono Variable", Consolas, monospace;
+  --text-name: calc(var(--u) * 42);
+  --text-title: calc(var(--u) * 54);
+  --text-list: calc(var(--u) * 32);
+  --text-row: calc(var(--u) * 24);
+  --text-sub: max(15px, calc(var(--u) * 26));
+  --text-meta: max(14px, calc(var(--u) * 17));
+  --text-small: max(13px, calc(var(--u) * 15));
+  --text-tiny: max(12px, calc(var(--u) * 13));
+  --radius-cover: calc(var(--u) * 18);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@property --lamp { syntax: '<color>'; inherits: true; initial-value: #1a4452; }
+
+@layer base {
+  html { --u: 1px; transition: --lamp 900ms ease; color-scheme: dark; background: transparent; color: var(--color-ink); font-family: var(--font-sans); font-size: 16px; }
+  body { margin: 0; overflow: hidden; height: 100vh; user-select: none; -webkit-font-smoothing: antialiased; }
+  /* Das Fenster selbst ist durchsichtig, seine Form kommt von hier */
+  #root { position: fixed; inset: 0; overflow: hidden; contain: paint; border-radius: 22px; background: var(--color-ground); }
+  html[data-square="true"] #root { border-radius: 0; }
+  button { cursor: default; color: inherit; }
+  ::selection { background: var(--color-ink); color: var(--color-ground); }
+  input { user-select: text; caret-color: var(--color-ink); }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 3px; }
+}
+
+@utility drag { -webkit-app-region: drag; }
+@utility no-drag { -webkit-app-region: no-drag; }
+@utility num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500; font-stretch: 87.5%; letter-spacing: -0.02em; }
+
+@layer components {
+  .press { transition: scale 120ms var(--ease-out), opacity 150ms ease, color 150ms ease; }
+  .press:active { scale: 0.97; }
+  .press:disabled { opacity: 0.35; }
+  .icon-btn { display: grid; place-items: center; width: calc(var(--u) * 36); height: calc(var(--u) * 36); min-width: 30px; min-height: 30px; color: var(--color-ink-2); border-radius: 50%; }
+  .icon-btn[aria-pressed="true"], .icon-btn[data-on="true"] { color: var(--color-ink); }
+  .icon-btn svg { width: calc(var(--u) * 21); height: calc(var(--u) * 21); min-width: 17px; min-height: 17px; }
+  .btn { display: inline-flex; align-items: center; gap: calc(var(--u) * 9); height: calc(var(--u) * 42); min-height: 34px; padding: 0 calc(var(--u) * 18); border-radius: 999px; background: var(--color-ink); color: var(--color-ground); font-size: var(--text-small); font-weight: 600; white-space: nowrap; }
+  .btn svg { width: 1.15em; height: 1.15em; }
+  .btn-quiet { background: rgb(244 241 234 / 0.12); color: var(--color-ink); }
+  .chip { height: 30px; padding: 0 12px; border-radius: 999px; font-size: var(--text-tiny); font-weight: 500; color: var(--color-ink-2); background: rgb(244 241 234 / 0.08); }
+  .chip-small { height: 26px; padding: 0 8px; background: transparent; }
+  .chip[aria-pressed="true"] { background: var(--color-ink); color: var(--color-ground); }
+  .knob { display: grid; place-items: center; width: 40px; height: 28px; border-radius: 999px; background: rgb(244 241 234 / 0.1); }
+  .knob svg { width: 15px; height: 15px; }
+  .switch { position: relative; flex: none; width: 42px; height: 24px; border-radius: 12px; background: rgb(244 241 234 / 0.2); transition: background 160ms ease; }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-ink); transition: transform 180ms var(--ease-out), background 160ms ease; }
+  .switch[data-on="true"] { background: var(--color-ink); }
+  .switch[data-on="true"]::after { transform: translateX(18px); background: var(--color-ground); }
+  .win { display: grid; place-items: center; width: 42px; height: 32px; border-radius: 999px; color: var(--color-ink-2); transition: background 120ms ease, color 120ms ease; }
+  .field { display: flex; align-items: center; height: calc(var(--u) * 48); min-height: 42px; padding: 0 calc(var(--u) * 8) 0 calc(var(--u) * 20); border-radius: 999px; background: rgb(11 12 15 / 0.55); box-shadow: inset 0 0 0 1.5px rgb(244 241 234 / 0.4); transition: box-shadow 150ms ease; }
+  .field:focus-within { box-shadow: inset 0 0 0 2px var(--color-ink); }
+  .field-wrong { box-shadow: inset 0 0 0 2px var(--color-alert); }
+  /* Der Rahmen um die Steuerung faengt das Licht der Scheinwerfer: oben hell in der Farbe des Covers, unten dunkel */
+  .dock { border-radius: calc(var(--u) * 32); background: #101216; box-shadow: 0 18px 50px rgb(0 0 0 / 0.55), 0 0 46px -14px var(--lamp); }
+  .dock::before { content: ''; position: absolute; inset: 0; padding: 2px; border-radius: inherit; pointer-events: none; background: linear-gradient(to bottom, color-mix(in oklab, var(--lamp), white 62%), color-mix(in oklab, var(--lamp), white 18%) 55%, color-mix(in oklab, var(--lamp), black 25%)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .shadow-text { text-shadow: 0 1px 12px rgb(0 0 0 / 0.45); }
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover:not(:disabled) { color: var(--color-ink); }
+    .btn:hover:not(:disabled) { opacity: 0.88; }
+    .chip:hover:not([aria-pressed="true"], :disabled), .knob:hover:not(:disabled), .win:hover { background: rgb(244 241 234 / 0.16); color: var(--color-ink); }
+    .win-close:hover { background: #c42b1c; color: #fff; }
+    .menu-item:hover { background: rgb(244 241 234 / 0.1); }
+  }
+}
+
+.slider { appearance: none; background: transparent; height: 18px; margin: 0; }
+.slider::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--color-ink) var(--at, 0%), var(--color-line) var(--at, 0%)); }
+.slider::-webkit-slider-thumb { appearance: none; width: 11px; height: 11px; margin-top: -4px; border-radius: 50%; background: var(--color-ink); transition: scale 150ms var(--ease-out); }
+.slider:active::-webkit-slider-thumb { scale: 1.3; }
+
+.blob { position: absolute; width: 130vmax; height: 130vmax; margin: -65vmax; border-radius: 50%; will-change: transform; animation: drift var(--t) ease-in-out infinite alternate; background: radial-gradient(closest-side, var(--c), transparent); }
+@keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(var(--dx), var(--dy)) scale(1.18); } }
+.still :is(.blob, .beam, .backdrop) { animation-play-state: paused; }
+
+/* Das Cover selbst als unscharfe Leinwand hinter dem Licht. Dunkel genug fuer Text auch bei weissen Covern. */
+.backdrop { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(48px) brightness(0.34) saturate(1.35); opacity: 0.62; will-change: transform; animation: camera 48s ease-in-out infinite alternate; }
+@keyframes camera { from { transform: scale(1) translate(-2%, 1%); } to { transform: scale(1.16) translate(2.5%, -2%); } }
+.beam { position: absolute; top: -12%; width: 46vmax; height: 130%; margin-left: -23vmax; transform-origin: 50% 0; opacity: 0.5; mix-blend-mode: screen; filter: blur(15px); animation: sway var(--t) ease-in-out infinite alternate; }
+/* Eigenes Element, damit die Unschaerfe auch die Kanten des Kegels trifft */
+.beam::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, color-mix(in oklab, var(--c), white 42%), transparent 80%); clip-path: polygon(45% 0, 55% 0, 88% 100%, 12% 100%); }
+@keyframes sway { from { transform: rotate(var(--from)); } to { transform: rotate(var(--to)); } }
+.vignette { background: radial-gradient(120% 95% at 50% 42%, transparent 45%, rgb(4 5 7 / 0.62)), linear-gradient(to bottom, transparent 55%, rgb(11 12 15 / 0.5)); }
+
+/* Kinomodus, siehe ui/Cinema.tsx */
+.chrome { transition: opacity 220ms ease; }
+html[data-cinema="true"] .chrome { opacity: 0; transition-duration: 900ms; }
+html[data-cinema="true"] { cursor: none; }
+.bar { position: absolute; left: 0; width: 100%; height: 8.5vh; background: #000; transition: transform 320ms var(--ease-out); }
+.bar-top { top: 0; transform: translateY(-101%); }
+.bar-bottom { bottom: 0; transform: translateY(101%); }
+html[data-cinema="true"] .bar { transform: none; transition: transform 1100ms var(--ease-move); }
+.hero-now { -webkit-box-reflect: below 5px linear-gradient(transparent 74%, rgb(0 0 0 / 0.26)); transition: scale 320ms var(--ease-out); }
+html[data-cinema="true"] .hero-now { scale: 1.05; transition: scale 1600ms var(--ease-move); }
+.reveal > * { animation: reveal 620ms var(--ease-out) backwards; }
+.reveal > :nth-child(2) { animation-delay: 90ms; }
+@keyframes reveal { from { opacity: 0; transform: translateY(0.5em); clip-path: inset(0 0 100% 0); } to { clip-path: inset(-0.2em -0.2em -0.2em -0.2em); } }
+
+.ruler:focus-visible { outline-offset: 2px; border-radius: 18px; }
+.ruler-scale { mask-image: linear-gradient(to right, transparent, #000 32%, #000 68%, transparent); background: repeating-linear-gradient(to right, rgb(244 241 234 / 0.42) 0 2px, transparent 2px var(--gap)); background-size: var(--gap) 58%; background-repeat: repeat-x; background-position: calc(50% + var(--shift)) 50%; }
+.band { appearance: none; margin: 0; background: transparent; writing-mode: vertical-lr; direction: rtl; opacity: 0; }
+.band-dot { position: absolute; left: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--color-ink); pointer-events: none; transition: scale 150ms var(--ease-out); }
+label:hover > .band-dot { scale: 1.25; }
+.band:focus-visible + .band-dot { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+
+.lyric { transition: opacity 260ms ease, filter 260ms ease, scale 400ms var(--ease-out); opacity: 0.5; transform-origin: 0 50%; }
+.lyric[data-far="2"] { filter: blur(0.8px); }
+.lyric[data-far="3"] { filter: blur(1.6px); }
+.lyric[data-far="4"] { filter: blur(2.4px); }
+.lyric[data-active="true"] { opacity: 1; scale: 1.05; }
+.lyric[data-big] { transform-origin: 50% 50%; opacity: 0.3; }
+.lyric[data-big][data-active="true"] { opacity: 1; scale: 1; }
+.lyric .word { transition: opacity 120ms ease; opacity: 0.45; }
+.lyric .word[data-sung="true"] { opacity: 1; }
+
+.recap-row { animation: rise 420ms var(--ease-out) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+.menu { transform-origin: var(--origin, top left); animation: menu-in 160ms var(--ease-out); }
+@keyframes menu-in { from { opacity: 0; transform: scale(0.96); } }
+
+html[data-reduce="true"] .menu { animation-name: fade; }
+html[data-reduce="true"] :is(.blob, .backdrop) { animation: none; }
+html[data-reduce="true"] :is(.reveal > *, .recap-row) { animation-name: fade; }
+html[data-reduce="true"] .lyric { filter: none; scale: none; }
+html[data-reduce="true"] .hero-now { scale: none; }
+@keyframes fade { from { opacity: 0; } }

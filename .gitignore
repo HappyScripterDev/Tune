@@ -1,0 +1,12 @@
+node_modules
+out
+dist
+# Vorlagenbilder aus fremden Videos, nur zum Vergleichen auf diesem PC
+referenz
+*.log
+.env*
+# Notizen zu Planung und Gestaltung
+PLAN.md
+DESIGN.md
+# Bildschirmfotos zeigen die eigene Musik
+*-vorschau.png
