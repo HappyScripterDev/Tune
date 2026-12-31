@@ -1,0 +1,45 @@
+name: Bug
+description: Something does not work the way it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: And what did you expect instead? A screenshot or video helps a lot.
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      placeholder: |
+        1. Open a playlist
+        2. Press K
+        3. …
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Tune version
+      description: Settings, About Tune
+      placeholder: 1.5.0
+    validations: { required: true }
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Windows 11, Windows 10, 'Linux, .deb', 'Linux, AppImage']
+    validations: { required: true }
+  - type: input
+    id: details
+    attributes:
+      label: Distribution and desktop (Linux only)
+      placeholder: Fedora 43, GNOME, Wayland
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where does the song come from?
+      options: [YouTube, Spotify import, SoundCloud, My own files, It has nothing to do with a song]
+  - type: markdown
+    attributes:
+      value: Please leave out your email address and other private things. Issues are public.

@@ -1,0 +1,17 @@
+# Releasing
+
+Every push to `main` that touches the app becomes a release. [`release.yml`](../.github/workflows/release.yml) does the work:
+
+1. It picks the version. If the one in `package.json` is already out, the last number goes up by one. For a bigger step, change `version` yourself.
+2. On Windows and Ubuntu it checks types, runs the tests, builds the packages and starts the result.
+3. If all of that worked on both systems, it publishes the installer, the AppImage, the .deb and the two `latest*.yml` files that installed copies of Tune look at.
+
+If a step fails, nothing is published. Changes to docs or the website do not start a release.
+
+Installed copies ask GitHub every 15 minutes. People see a button and decide themselves when to update.
+
+## The website
+
+[`pages.yml`](../.github/workflows/pages.yml) publishes the `website` folder after every change on `main`. It needs one click first: **Settings, Pages, Source: GitHub Actions**.
+
+To link a Discord server, put the invite code into `DISCORD` at the top of [`website/main.js`](../website/main.js). The buttons and the live member count appear by themselves. Use an invite that never expires.

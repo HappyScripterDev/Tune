@@ -1,0 +1,15 @@
+name: Question
+description: You are stuck or want to know how something works
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Tell us what you have tried already.
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Tune version and system
+      placeholder: 1.5.0, Windows 11

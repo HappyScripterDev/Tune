@@ -1,0 +1,12 @@
+changelog:
+  exclude:
+    labels: [skip-notes]
+  categories:
+    - title: New
+      labels: [enhancement]
+    - title: Fixed
+      labels: [bug]
+    - title: Translations and docs
+      labels: [documentation, translation]
+    - title: Everything else
+      labels: ['*']

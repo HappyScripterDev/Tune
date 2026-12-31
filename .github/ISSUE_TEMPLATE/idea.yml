@@ -1,0 +1,21 @@
+name: Idea
+description: Something Tune should be able to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do that is hard or impossible today?
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+      description: Sketches and examples from other apps are welcome.
+  - type: checkboxes
+    id: limits
+    attributes:
+      label: Good to know
+      options:
+        - label: This is not about downloads, ad blocking or getting around copy protection. Tune will not do those.
+          required: true

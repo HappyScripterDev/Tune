@@ -1,154 +1,135 @@
+<div align="center">
+
+<img src="build/icon.png" width="112" alt="Tune logo">
+
 # Tune
 
-Musik-Player für Windows. Spielt Songs über YouTube und SoundCloud und Musikdateien vom eigenen PC. Für den privaten Gebrauch.
+A desktop music player that puts your songs on a stage: big covers, lyrics that follow the singer, and light that moves with the bass.
 
-## Installieren
+[![CI](https://img.shields.io/github/actions/workflow/status/HappyScripterDev/Tune/release.yml?branch=main&label=build&color=0f7f8c)](https://github.com/HappyScripterDev/Tune/actions)
+[![Release](https://img.shields.io/github/v/release/HappyScripterDev/Tune?color=0f7f8c)](https://github.com/HappyScripterDev/Tune/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/HappyScripterDev/Tune/total?color=0f7f8c)](https://github.com/HappyScripterDev/Tune/releases)
+[![Stars](https://img.shields.io/github/stars/HappyScripterDev/Tune?color=0f7f8c)](https://github.com/HappyScripterDev/Tune/stargazers)
+![Windows and Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0f7f8c)
 
-Unter [Releases](https://github.com/HappyScripterDev/Tune/releases/latest) die Datei `Tune-Setup-….exe` laden und doppelklicken. Tune startet danach von selbst und liegt auf dem Desktop und im Startmenü.
+[**Website**](https://happyscripterdev.github.io/Tune/) &nbsp;|&nbsp;
+[**Download**](https://github.com/HappyScripterDev/Tune/releases/latest) &nbsp;|&nbsp;
+[**Features**](docs/FEATURES.md) &nbsp;|&nbsp;
+[**FAQ**](docs/FAQ.md) &nbsp;|&nbsp;
+[**Contribute**](CONTRIBUTING.md)
 
-Bis Version 1.1 hieß die App Kulisse. Der Installer ersetzt sie, Playlists und Einstellungen bleiben.
+<img src=".github/assets/tune.webp" width="880" alt="Browsing mixtapes in Tune, opening one and reading the lyrics while it plays">
 
-Der Installer ist nicht signiert. Zeigt Windows „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und „Trotzdem ausführen“ klicken.
+</div>
 
-## Konto
+Tune searches YouTube Music, plays SoundCloud links and your own music files, and imports playlists from Spotify, SoundCloud and YouTube. You need no Premium and no Spotify account. Everything Tune knows about you stays on your computer.
 
-Beim ersten Start legst du ein Konto mit Nutzername, E-Mail und Passwort an. Es liegt nur auf diesem PC, nichts davon geht ins Internet. Gespeichert wird vom Passwort nur ein Hash (scrypt).
+| Lyrics | Sound desk |
+| --- | --- |
+| <img src=".github/assets/lyrics.webp" alt="Now playing with synced lyrics"> | <img src=".github/assets/sound.webp" alt="Sound desk with tempo, pitch, equalizer and transitions"> |
+| Synced line by line, or word by word where LRCLIB has the timing. Press <kbd>L</kbd> for karaoke. | Tempo, pitch, ten equalizer bands, reverb and four kinds of transitions. Press <kbd>K</kbd>. |
+| **A mixtape** | **Settings** |
+| <img src=".github/assets/list.webp" alt="A mixtape opened as a list"> | <img src=".github/assets/settings.webp" alt="Settings, sorted into eleven categories"> |
+| Six new ones every day, built on your PC from what you like and play. | Eleven categories, from interface size to lyrics timing. |
 
-- Das erste Konto übernimmt Songs und Playlists, die schon da waren. Jedes weitere hat seine eigene Bibliothek.
-- Ein vergessenes Passwort lässt sich nicht zurücksetzen. Dann hilft nur ein neues Konto.
-- Auf einem anderen PC legst du ein neues Konto an. Playlists ziehen mit „Playlists sichern“ um.
-- Das Konto trennt die Nutzer voneinander, verschlüsselt aber nichts. Wer Zugriff auf dein Windows-Konto hat, kommt an die Dateien.
+<sub>Songs, artists and covers in these pictures are made up.</sub>
 
-## Updates
+## Features
 
-Tune fragt beim Start und danach alle 15 Minuten bei GitHub nach. Gibt es eine neue Version, steht oben „Neues Update verfügbar“. Ein Klick auf „Updaten“ lädt sie, installiert sie und startet Tune neu. Das geht ab Version 1.4, ältere Versionen musst du einmal von Hand ersetzen.
+- **Play:** search and recommendations from YouTube Music, SoundCloud links, and mp3, m4a, flac, ogg, opus and wav files
+- **Import:** paste a playlist link with <kbd>Ctrl</kbd> <kbd>V</kbd>. Imported playlists look for new songs every six hours
+- **Listen:** crossfade from 1 to 12 seconds, even loudness, endless play, sleep timer
+- **Look:** colours and spotlights that follow the cover and the bass, cinema mode, your own background picture
+- **Mini bar:** minimise Tune and a small bar with controls and the current lyrics line stays on top. Drag it anywhere
+- **Recap:** your listening year, ready every 1 December
+- **Several people, one PC:** each account has its own library, stored locally
+- **Discord status:** optional and off by default
+- **English and German**
 
-### Eine neue Version veröffentlichen
+Every feature is explained in [docs/FEATURES.md](docs/FEATURES.md).
 
-Änderungen auf den Branch `main` hochladen:
+## Install
 
-```powershell
-git add -A
+### Windows 10 and 11
+
+Download `Tune-Setup-….exe` from the [latest release](https://github.com/HappyScripterDev/Tune/releases/latest) and open it. The installer is not signed, so Windows may show a blue warning. Choose **More info**, then **Run anyway**.
+
+### Linux (64 bit)
+
+Ubuntu, Debian and relatives:
+
+```sh
+sudo apt install ./Tune-*.deb
 ```
 
-```powershell
-git commit -m "Was sich geändert hat"
+Other distributions:
+
+```sh
+chmod +x Tune-*.AppImage
+./Tune-*.AppImage
 ```
 
-```powershell
-git push
-```
+Linux support is new in version 1.5. Every release is built and started on Ubuntu by GitHub Actions, but it has seen few real desktops so far. [Tell us](https://github.com/HappyScripterDev/Tune/issues/new/choose) what works and what doesn't.
 
-Den Rest macht GitHub (`.github/workflows/release.yml`): testen, Installer bauen, veröffentlichen. Den Stand siehst du auf GitHub unter „Actions“. Die Versionsnummer zählt dabei von selbst hoch. Für einen größeren Sprung `version` in `package.json` ändern. Schlägt ein Test fehl, wird nichts veröffentlicht. Änderungen nur an der README lösen kein Update aus.
+Tune checks for updates by itself and shows a button when there is a new version.
 
-## Mixtapes
+> [!IMPORTANT]
+> YouTube's terms do not allow players that run in the background. Tune is a hobby project for private use, and you use it at your own risk. It plays through the official YouTube player, cannot download anything, bypasses no copy protection and does not block ads. YouTube can change or block playback at any time.
 
-Auf der Startseite liegen Mixtapes aus dem, was du likest und hörst: zu deinen zwei stärksten Musikrichtungen, zu zwei Künstlern, neue Songs und ein Lieblingsmix. Danach folgen einzelne Vorschläge. Sie werden jeden Tag neu gemischt. Über „Mehr“ lässt sich ein Mixtape als Playlist speichern oder sofort neu mischen.
+## Development
 
-Die Musikrichtung eines Künstlers fragt Tune bei Apples freier Musiksuche ab und schickt dafür nur den Künstlernamen. Ähnliche Songs kommen von YouTube Music.
+You need [Node.js](https://nodejs.org) 24 or newer.
 
-## Selbst bauen
-
-Nötig ist Node.js 24 oder neuer.
-
-```powershell
+```sh
+git clone https://github.com/HappyScripterDev/Tune.git
+cd Tune
 npm install
+npm run dev
 ```
 
-| Befehl | Zweck |
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | App zum Entwickeln starten |
-| `npm test` | Tests für Warteschlange, Lyrics, Import, Speicher, Klang, Übergänge, Lautheit, Rückblick, Discord, Konto und Mixtapes |
-| `npm run typecheck` | Typen prüfen |
-| `npm run installer` | Setup-Datei in `dist` bauen |
+| `npm run dev` | Start the app with live reload |
+| `npm test` | Unit tests |
+| `npm run typecheck` | Check types |
+| `npm run build` then `npm run smoke` | Start the built app with empty data and open every settings page |
+| `npm run installer` | Windows installer in `dist` |
+| `npm run installer:linux` | AppImage and .deb in `dist` (run it on Linux) |
 
-## Bedienung
+Built with Electron, React, TypeScript, Vite, Tailwind, Zustand and Motion.
 
-Alles geht mit Maus oder Tastatur. Die Tasten stehen in der App unter Einstellungen. Ein kopierter Musiklink öffnet mit Strg+V den Import. Das Logo oben links führt zur Startseite.
+```text
+src/main            Electron main process: storage, accounts, files, lyrics, updates
+src/main/music      Music sources behind one interface (source.ts)
+src/preload         The only functions the interface may call
+src/renderer/src    Interface
+src/renderer/player Hidden window that plays the music, with two decks for transitions
+src/renderer/bar    Mini bar
+src/shared          Logic without a window: queue, lyrics timing, links, mixtapes, validation
+website             The website, plain HTML, CSS and JavaScript
+```
 
-Beim Start stehen das letzte Lied, die Stelle und die Warteschlange wieder da. Abgespielt wird erst, wenn du auf Abspielen drückst.
+## Docs
 
-Nach dem letzten Titel spielt Tune mit passenden Songs weiter. Das Mond-Symbol schaltet die Musik nach 15, 30 oder 60 Minuten aus, in der letzten Minute wird sie leiser. Taste L oder das Untertitel-Symbol öffnet die Karaoke-Ansicht.
-
-## Klang
-
-Taste K oder das Regler-Symbol öffnet das Klang-Pult: Tempo (×0,5 bis ×2), Tonhöhe (±12 Halbtöne), Equalizer mit zehn Bändern und Hall. Doppelklick auf eine Skala setzt sie zurück. „Tempo mit Tonhöhe koppeln“ verhält sich wie ein Plattenspieler.
-
-Sobald Tonhöhe, Equalizer oder Hall aktiv sind, holt sich die Oberfläche den Ton des eigenen Player-Fensters, bearbeitet ihn und gibt ihn aus. Das Original ist so lange stumm. Der Ton kommt dadurch etwa 0,1 bis 0,2 Sekunden später, die Lyrics gleichen das aus. Tune speichert dabei nichts und hört weder Mikrofon noch andere Programme mit. Steht alles auf neutral, läuft das Original unverändert.
-
-SoundCloud lässt kein anderes Tempo zu. Tonhöhe, Equalizer und Hall gehen auch dort.
-
-Oben im Klang-Pult liegen die Profile. „Profil speichern“ merkt sich die aktuelle Einstellung unter einem Namen, der Papierkorb löscht das gewählte Profil.
-
-## Gleiche Lautstärke
-
-Tune misst beim Hören die Lautheit jedes Titels (nach ITU-R BS.1770) und gleicht sie auf −14 LUFS an. Leise Titel werden um höchstens 6 dB angehoben. Nach etwa 40 Sekunden ist ein Titel gemessen, beim nächsten Mal stimmt die Lautstärke von Anfang an. Steht der Regler auf voll, lassen sich leise Titel nicht weiter anheben.
-
-## Übergänge
-
-Unten im Klang-Pult steht, wie ein Titel in den nächsten übergeht. Die Länge geht von 1 bis 12 Sekunden, voreingestellt ist Überblenden mit 5 Sekunden.
-
-| Art | Was passiert |
+| | |
 | --- | --- |
-| Aus | Der nächste Titel startet sofort |
-| Einblenden | Der nächste Titel wird langsam lauter |
-| Nacheinander | Der alte Titel wird leiser, danach kommt der neue |
-| Überblenden | Beide Titel laufen kurz gleichzeitig |
+| [Features](docs/FEATURES.md) | What Tune can do, with all keys |
+| [FAQ](docs/FAQ.md) | Common questions and known limits |
+| [Privacy](docs/PRIVACY.md) | Which data goes where |
+| [Storage](docs/STORAGE.md) | Files Tune writes, and how to move or delete them |
+| [Translations](docs/TRANSLATIONS.md) | Add a language |
+| [Releasing](docs/RELEASING.md) | How a new version gets out |
 
-Wer selbst weiterschaltet, bekommt höchstens 1,2 Sekunden Blende. Während beide Titel laufen, gelten Tempo, Tonhöhe, Equalizer und Hall für beide. Ist „Für alle Titel behalten“ aus und gerade Tempo, Tonhöhe oder Hall verstellt, folgt der nächste Titel ohne Überblenden, sonst würde sich der alte am Ende hörbar verändern.
+## Contributing
 
-## Bewegung
+Bug reports, ideas, translations and code are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems [privately](SECURITY.md).
 
-Tune zeigt alle Animationen, auch wenn sie in Windows ausgeschaltet sind. Weniger Bewegung gibt es in den Einstellungen unter „Bewegung reduzieren“.
+## Thanks
 
-## Leiste beim Minimieren
+[LRCLIB](https://lrclib.net) for the lyrics, [YouTube.js](https://github.com/LuanRT/YouTube.js) for talking to YouTube Music, [music-metadata](https://github.com/Borewit/music-metadata) for reading tags, and [Lucide](https://lucide.dev) for the icons. The layout idea of one big cover at a time comes from [Liner](https://github.com/tryliner/desktop). Tune shares no code or files with it.
 
-Läuft ein Titel und du minimierst Tune, erscheint oben am Bildschirm eine kleine Leiste mit Cover, Gefällt mir, Zurück, Pause und Weiter. Ein Klick auf den Titel öffnet das Fenster wieder. Gibt es Lyrics mit Zeiten, steht die aktuelle Zeile darunter.
+## License
 
-Mit gedrückter Maustaste lässt sich die Leiste verschieben, sie bleibt dann dort. Nahe der Mitte oben rastet sie wieder ein. Abschalten geht in den Einstellungen.
+No license has been chosen yet, so all rights are reserved for now. You may read the code and use the released app.
 
-## Rückblick
-
-Am 1. Dezember jedes Jahres liegt der Rückblick auf der Startseite und bleibt bis Ende Januar: gehörte Minuten, meistgehörte Songs und Künstler, dazu die Songs als Playlist. Er reicht vom 1. Dezember des Vorjahres bis zum 30. November. Gezählt wird ab Version 1.3, ein Titel zählt nach 30 Sekunden.
-
-## Playlists sichern und aktuell halten
-
-In den Einstellungen speichert „Playlists sichern“ alle Playlists und Lieblingssongs in eine Datei. Beim Laden kommt nur dazu, was fehlt. Eigene Musikdateien stecken nicht darin, auf einem anderen PC spielen diese Einträge nicht.
-
-Importierte Playlists von YouTube, Spotify und SoundCloud holen neue Titel beim Start und alle sechs Stunden nach. Tune löscht dabei nichts, und selbst gelöschte Titel kommen nicht wieder. Bei Spotify sieht Tune nur die ersten 100 Titel, neue Songs weiter hinten fehlen. Playlists, die vor 1.3 importiert wurden, müssen dafür neu importiert werden.
-
-## Discord-Status
-
-Am Anfang aus. Discord verlangt dafür eine eigene Anwendung:
-
-1. In den Einstellungen „Discord-Status“ einschalten und „Discord-Seite öffnen“ drücken.
-2. Dort eine Anwendung mit dem Namen Tune anlegen.
-3. Die Anwendungs-ID („Application ID“) kopieren und in Tune einfügen.
-
-Solange Musik läuft, gehen Titel, Künstler, Album und Cover-Adresse an das Discord-Programm auf diesem PC.
-
-## Woher die Musik kommt
-
-- **YouTube:** Suche und Empfehlungen über YouTube Music, Wiedergabe im offiziellen YouTube-Player. Ohne Premium kann YouTube dort Werbung zeigen. Tune blockiert sie nicht. Wird die App von einem Testwerkzeug wie Playwright ferngesteuert, liefert YouTube nur etwa die erste Minute eines Songs. Lange Wiedergabe darum ohne Fernsteuerung prüfen.
-- **Spotify:** nur Import per Link, ohne Konto. Tune sucht den Song beim ersten Abspielen auf YouTube. Von einer Playlist liefert Spotify höchstens 100 Titel.
-- **SoundCloud:** nur per Link. Die Suche braucht dort einen bezahlten Zugang. Von einem Profil liest Tune nur die Titel, die das SoundCloud-Widget zuerst lädt (im Test 10).
-- **Eigene Dateien:** mp3, m4a, flac, ogg, opus, wav.
-- **Lyrics:** von LRCLIB. Wort für Wort nur, wenn dort echte Wortzeiten stehen.
-
-YouTube erlaubt Player, die im Hintergrund laufen, nicht. YouTube kann die Wiedergabe jederzeit ändern oder sperren. Dann ist nur `src/main/music/youtube.ts` und `src/renderer/player/main.ts` betroffen.
-
-## Wo deine Daten liegen
-
-In `%APPDATA%\kulisse` (noch der alte Name), in der Datei `library.json`, dazu eine Sicherung `library.json.bak`. Lied und Warteschlange vom letzten Mal stehen in `session.json`, die Konten in `accounts.json`. Weitere Konten haben einen Unterordner in `konten`. Beim Deinstallieren bleibt alles erhalten.
-
-## Aufbau
-
-| Ordner | Inhalt |
-| --- | --- |
-| `src/main` | Hauptprozess: Musikquellen, Speicher, Dateien, Lyrics |
-| `src/main/music` | austauschbare Musikquellen, Schnittstelle in `source.ts` |
-| `src/renderer/src` | Oberfläche |
-| `src/renderer/src/sound` | Klangkette: Tonhöhe, Equalizer, Hall |
-| `src/renderer/player` | unsichtbares Fenster, das die Musik spielt, mit zwei Decks für die Übergänge |
-| `src/renderer/bar` | Leiste beim Minimieren |
-| `src/shared` | Warteschlange, Lyrics-Zeiten, Link-Erkennung |
+Tune is not affiliated with YouTube, Google, Spotify, SoundCloud, Apple, Discord or LRCLIB.
