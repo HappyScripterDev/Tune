@@ -12,4 +12,4 @@ body:
     id: version
     attributes:
       label: Tune version and system
-      placeholder: 1.5.0, Windows 11
+      placeholder: 1.0.0, Windows 11

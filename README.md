@@ -69,7 +69,7 @@ chmod +x Tune-*.AppImage
 ./Tune-*.AppImage
 ```
 
-Linux support is new in version 1.5. Every release is built and started on Ubuntu by GitHub Actions, but it has seen few real desktops so far. [Tell us](https://github.com/HappyScripterDev/Tune/issues/new/choose) what works and what doesn't.
+Linux support is young. Every release is built and started on Ubuntu by GitHub Actions, but it has seen few real desktops so far. [Tell us](https://github.com/HappyScripterDev/Tune/issues/new/choose) what works and what doesn't.
 
 Tune checks for updates by itself and shows a button when there is a new version.
 

@@ -1,0 +1,46 @@
+# Builds Tune as version 0.9.0, installs it and presses "Update". The latest release has to be running afterwards.
+name: Update test
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run: { shell: bash }
+jobs:
+  update:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows, script: installer }
+          - { os: ubuntu-latest, name: linux, script: 'installer:linux' }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm version 0.9.0 --no-git-tag-version
+      - run: npm run ${{ matrix.script }} -- --publish never
+      - name: Windows installer
+        if: runner.os == 'Windows'
+        run: |
+          MSYS_NO_PATHCONV=1 cmd /c 'start /wait dist\Tune-Setup-0.9.0.exe /S'
+          node scripts/update-test.mjs "$(cygpath -w "$(ls "$(cygpath "$LOCALAPPDATA")"/Programs/*/Tune.exe)")"
+      - name: AppImage
+        if: runner.os == 'Linux'
+        # Ubuntu blocks the user namespaces Chromium's sandbox needs
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          chmod +x dist/Tune-0.9.0.AppImage
+          sudo apt-get install -y libfuse2t64 >/dev/null
+          xvfb-run -a node scripts/update-test.mjs "$PWD/dist/Tune-0.9.0.AppImage"
+      - name: .deb
+        if: runner.os == 'Linux'
+        # As root, because nobody can type the password that Linux asks for here
+        run: |
+          sudo apt-get install -y ./dist/Tune-0.9.0.deb >/dev/null
+          sudo env "PATH=$PATH" xvfb-run -a node scripts/update-test.mjs "$(command -v tune)" --no-sandbox

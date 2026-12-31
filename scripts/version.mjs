@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-/** The version from package.json while it is newer than the last release. Otherwise one step up. */
-export function nextVersion(wanted, last) {
-  const [a, b] = [wanted, last.replace(/^v/, '')].map((v) => v.split('.').map(Number))
-  const newer = a.map((n, i) => n - b[i]).find((d) => d !== 0) > 0
-  return newer ? wanted : `${b[0]}.${b[1]}.${b[2] + 1}`
+/** The version from package.json, or the next free last number if that one is already out */
+export function nextVersion(wanted, released) {
+  const [major, minor, patch] = wanted.split('.').map(Number)
+  const taken = released.map((tag) => tag.replace(/^v/, '').split('.').map(Number)).filter((v) => v[0] === major && v[1] === minor).map((v) => v[2])
+  return `${major}.${minor}.${Math.max(patch, ...taken.map((n) => n + 1))}`
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) console.log(`VERSION=${nextVersion(JSON.parse(readFileSync('package.json', 'utf8')).version, process.argv[2])}`)
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) console.log(`VERSION=${nextVersion(JSON.parse(readFileSync('package.json', 'utf8')).version, process.argv.slice(2))}`)

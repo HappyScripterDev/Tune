@@ -22,7 +22,7 @@ body:
     attributes:
       label: Tune version
       description: Settings, About Tune
-      placeholder: 1.5.0
+      placeholder: 1.0.0
     validations: { required: true }
   - type: dropdown
     id: system

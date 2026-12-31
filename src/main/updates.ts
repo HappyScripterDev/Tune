@@ -52,6 +52,8 @@ export class Updates {
     this.set({ ...this.now, step: 'installing', percent: 100 })
     // Save first: the installer does not wait for Tune forever
     await this.flush()
+    // On Linux the new version starts while this one is still closing, and would take itself for a second window
+    app.releaseSingleInstanceLock()
     this.updater.quitAndInstall(true, true)
   }
 }

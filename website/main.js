@@ -5,10 +5,10 @@
   const DISCORD = ''
 
   const SONGS = [
-    ['Night Swim', 'The Paper Moths', 152, '#0f7f8c', '#0a3a52'], ['Paper Lanterns', 'Odd Harbour', 161, '#c2471d', '#5b1410'], ['Slow Orbit', 'Nadir Club', 170, '#6a3fc4', '#7a2f6e'],
-    ['Glasshouse', 'Fernway', 179, '#1d8f5f', '#0b4a4a'], ['Northbound', 'Odd Harbour', 188, '#c93a36', '#4d1433'], ['Kite Weather', 'Saltbox', 197, '#2f7fd0', '#8a3a4a'],
-    ['Afterimage', 'Nadir Club', 200, '#c92a78', '#a34a12'], ['Copper Wire', 'Lantern Row', 193, '#9a5630', '#3a221a'], ['Low Tide', 'The Paper Moths', 186, '#2f8f98', '#a5623f'],
-  ].map(([title, artist, length, lamp, lamp2]) => ({ title, artist, length, lamp, lamp2, cover: `covers/${title.toLowerCase().replace(' ', '-')}.webp` }))
+    ['Night Swim', 'The Paper Moths', 152, '#0f7f8c'], ['Paper Lanterns', 'Odd Harbour', 161, '#c2471d'], ['Slow Orbit', 'Nadir Club', 170, '#6a3fc4'],
+    ['Glasshouse', 'Fernway', 179, '#1d8f5f'], ['Northbound', 'Odd Harbour', 188, '#c93a36'], ['Kite Weather', 'Saltbox', 197, '#2f7fd0'],
+    ['Afterimage', 'Nadir Club', 200, '#c92a78'], ['Copper Wire', 'Lantern Row', 193, '#9a5630'], ['Low Tide', 'The Paper Moths', 186, '#2f8f98'],
+  ].map(([title, artist, length, lamp]) => ({ title, artist, length, lamp, cover: `covers/${title.toLowerCase().replace(' ', '-')}.webp` }))
   const LINES = ['Leave the porch light burning low', 'I took the long way round tonight', 'The harbour hums beneath the snow', 'And every window holds a light', 'Swim out, swim out', 'Until the city turns to foam', 'The dark is only water', 'going home']
 
   const $ = (s, from = document) => from.querySelector(s)
@@ -27,54 +27,7 @@
     h.replaceChildren(...words.flatMap((w, i) => { const s = el('span', { textContent: w, ariaHidden: 'true' }); s.style.setProperty('--i', i); return i ? [' ', s] : [s] }))
   }
 
-  // ---- Stage ----
   const app = $('#app')
-  const place = { x: [0, 0, -120, -200], y: [0, 219, 324, 420], s: [1, 0.6, 0.5, 0.42], o: [1, 1, 1, 0] }
-  let now = 0
-  let time = 41
-  let playing = true
-  let touched = false
-  const covers = SONGS.map((song, i) => {
-    const b = el('button', { type: 'button', tabIndex: -1, ariaLabel: song.title, onclick: () => { touched = true; go(i) } }, el('img', { src: song.cover, alt: '', width: 600, height: 600 }))
-    $('.stack').append(b)
-    return b
-  })
-  function go(to, at = 0) {
-    now = (to + SONGS.length) % SONGS.length
-    time = at
-    const song = SONGS[now]
-    root.style.setProperty('--lamp', song.lamp)
-    root.style.setProperty('--lamp-2', song.lamp2)
-    covers.forEach((c, i) => {
-      // Shortest way round, so the stack has no end
-      let d = i - now
-      if (d > SONGS.length / 2) d -= SONGS.length
-      if (d < -SONGS.length / 2) d += SONGS.length
-      const k = Math.min(3, Math.abs(d))
-      c.style.transform = `translate(calc(var(--u) * ${place.x[k]}), calc(var(--u) * ${Math.sign(d) * place.y[k]})) scale(${place.s[k]})`
-      c.style.opacity = place.o[k]
-      c.style.zIndex = 10 - k
-      c.style.pointerEvents = k === 3 ? 'none' : ''
-    })
-    $('.app-title').replaceChildren(el('b', { textContent: song.title }), el('span', { textContent: song.artist }))
-    $('.dock-name').replaceChildren(el('b', { textContent: song.title }), song.artist)
-    $('.dock > img').src = song.cover
-    $$('.dock time')[1].textContent = clock(song.length)
-  }
-  const act = {
-    back: () => go(now - 1), next: () => go(now + 1),
-    toggle: () => { playing = !playing; const b = $('[data-do=toggle]'); icon(b, playing ? 'pause' : 'play'); b.ariaLabel = playing ? 'Pause' : 'Play' },
-  }
-  for (const b of $$('[data-do]')) b.onclick = () => { touched = true; act[b.dataset.do]() }
-  app.onkeydown = (e) => {
-    const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
-    if (!by) return
-    e.preventDefault()
-    touched = true
-    go(now + by)
-  }
-  go(0, 41)
-  setInterval(() => { if (!touched && moving() && playing && !document.hidden && scrollY < innerHeight) go(now + 1, 20 + Math.random() * 60) }, 5200)
 
   // ---- Lyrics that follow the scroll ----
   const sing = $('.sing')
@@ -116,7 +69,7 @@
   $$('.grid > .show').forEach((e, i) => e.style.setProperty('--d', `${(i % 2) * 110}ms`))
   const onScreen = new Set()
   const watch = new IntersectionObserver((list) => { for (const e of list) e.isIntersecting ? onScreen.add(e.target.id) : onScreen.delete(e.target.id) })
-  for (const id of ['app', 'desk', 'fade', 'mini', 'import']) watch.observe($(`#${id}`))
+  for (const id of ['desk', 'fade', 'mini', 'import']) watch.observe($(`#${id}`))
 
   // ---- Sound desk ----
   const PROFILES = { Neutral: [1, 0, 0], 'Slowed + reverb': [0.8, -4, 60], Nightcore: [1.25, 4, 0], 'Small hall': [1, 0, 45] }
@@ -309,26 +262,17 @@
     const step = Math.min(0.1, (t - last) / 1000)
     last = t
     if (moving()) {
-      if (onScreen.has('app')) {
-        if (playing) time += step
-        const song = SONGS[now]
-        if (time >= song.length) go(now + 1)
-        $('.dock s i').style.transform = `scaleX(${(time / song.length).toFixed(4)})`
-        const text = clock(time)
-        const shown = $('.dock time')
-        if (shown.textContent !== text) shown.textContent = text
-      }
       if (onScreen.has('desk')) drawWave(step)
       if (onScreen.has('fade')) drawHead(step)
       if (onScreen.has('mini')) drawMini(t / 1000)
       if (onScreen.has('import')) drawLink(step)
-      const beat = playing ? Math.exp(-((t / 1000 * 104 / 60) % 1) * 4) : 0
+      const beat = Math.exp(-((t / 1000 * 104 / 60) % 1) * 4)
       for (const b of lamps) b.style.setProperty('--beat', beat.toFixed(3))
     }
     requestAnimationFrame(tick)
   }
   const lamps = $$('.beams')
-  function still() { drawWave(0.4); head = 0.5; drawHead(0); drawMini(4); $('.dock s i').style.transform = 'scaleX(.27)'; $('.dock time').textContent = clock(time) }
+  function still() { drawWave(0.4); head = 0.5; drawHead(0); drawMini(4); }
 
   // The last two beams look for the mouse
   const end = $('.end')

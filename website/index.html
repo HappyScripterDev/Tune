@@ -63,21 +63,9 @@
     <p class="note rise"><span data-stat="version">For Windows 10 and 11, Ubuntu, Debian and most other distributions</span></p>
 
     <div class="perspective">
-      <div class="app" id="app" role="group" aria-label="Demo of Tune. Use the arrow keys to browse." tabindex="0">
-        <div class="app-light" aria-hidden="true"><i></i><i></i><div class="beams"><i></i><i></i></div></div>
-        <div class="app-top" aria-hidden="true"><svg><use href="#sign"/></svg><span><b>Home</b><span>Playlists</span><span>Albums</span><span>Files</span></span><em><u></u><u></u><u></u></em></div>
-        <div class="stack"></div>
-        <div class="app-title" aria-live="polite"></div>
-        <div class="dock">
-          <img alt="" src="covers/night-swim.webp" width="64" height="64"><div class="dock-name"></div>
-          <div class="dock-mid">
-            <div><button type="button" data-do="back" aria-label="Previous track"><svg class="flip"><use href="#skip"/></svg></button><button type="button" data-do="toggle" class="round" aria-label="Pause"><svg><use href="#pause"/></svg></button><button type="button" data-do="next" aria-label="Next track"><svg><use href="#skip"/></svg></button></div>
-            <p><time>0:00</time><s><i></i></s><time>0:00</time></p>
-          </div>
-        </div>
-      </div>
+      <img class="app" id="app" src="tune.webp" srcset="tune-1280.webp 1280w, tune.webp 2560w" sizes="(max-width: 1200px) 100vw, 1160px" width="2560" height="1440" fetchpriority="high" alt="Tune on Windows: the home page with a stack of covers, the mixtape Odd Harbour and similar, and the song Slow Orbit playing">
     </div>
-    <p class="note center">Try it: click a cover or use the arrow keys. The page takes its light from the song, the way the app does. All tracks here are made up.</p>
+    <p class="note center">The real app. Songs, artists and covers are made up.</p>
   </section>
 
   <section class="sing" id="features" aria-labelledby="sing-title">
@@ -209,7 +197,7 @@
       <details><summary>Can I download songs?</summary><p>No, and that will not change. For music you own, add a folder with your files.</p></details>
       <details><summary>Why is there an account if nothing is online?</summary><p>It keeps the libraries of several people on one PC apart. Name, email and password never leave your computer, and only a hash of the password is saved. Nobody can reset it for you, so remember it.</p></details>
       <details><summary>How do I move to another PC?</summary><p>Save your playlists as a file under Settings, Library, and load that file on the other PC. Files from your own music folders are not included.</p></details>
-      <details><summary>What is different on Linux?</summary><p>Linux is new in version 1.5. Every build is started on Ubuntu before release, but it has seen few real desktops yet, so please report what breaks. Autostart is missing for now. On Wayland the desktop decides where the mini bar may sit, so Tune runs through XWayland when you start it from the menu.</p></details>
+      <details><summary>What is different on Linux?</summary><p>Linux support is young. Every build is started on Ubuntu before release, but it has seen few real desktops yet, so please report what breaks. Autostart is missing for now. On Wayland the desktop decides where the mini bar may sit, so Tune runs through XWayland when you start it from the menu.</p></details>
     </div>
   </section>
 

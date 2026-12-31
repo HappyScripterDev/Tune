@@ -19,8 +19,8 @@ jobs:
       - id: next
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          last=$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName // "v0.0.0"')
-          node scripts/version.mjs "$last" >> "$GITHUB_OUTPUT"
+          released=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          node scripts/version.mjs $released >> "$GITHUB_OUTPUT"
   build:
     needs: version
     uses: ./.github/workflows/build.yml
@@ -30,6 +30,7 @@ jobs:
     needs: [version, build]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: files, merge-multiple: true }
       # gh creates a draft first and only publishes it once every file is up
@@ -38,4 +39,10 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           test -f files/latest.yml && test -f files/latest-linux.yml
-          gh release create "v$VERSION" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Tune $VERSION" --generate-notes --latest
+          # Own words from .github/notes if there are any, otherwise the list of pull requests
+          notes=(--generate-notes); [ -f ".github/notes/$VERSION.md" ] && notes=(--notes-file ".github/notes/$VERSION.md")
+          gh release create "v$VERSION" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Tune $VERSION" "${notes[@]}" --latest
+  # Installs an older build and lets it update itself to what was just published
+  update:
+    needs: publish
+    uses: ./.github/workflows/update.yml

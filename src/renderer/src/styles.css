@@ -66,7 +66,7 @@
   .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-ink); transition: transform 180ms var(--ease-out), background 160ms ease; }
   .switch[data-on="true"] { background: var(--color-ink); }
   .switch[data-on="true"]::after { transform: translateX(18px); background: var(--color-ground); }
-  .win { display: grid; place-items: center; width: 42px; height: 32px; border-radius: 999px; color: var(--color-ink-2); transition: background 120ms ease, color 120ms ease; }
+  .win { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--color-ink); transition: background 120ms ease, color 120ms ease; }
   .field { display: flex; align-items: center; height: calc(var(--u) * 48); min-height: 42px; padding: 0 calc(var(--u) * 8) 0 calc(var(--u) * 20); border-radius: 999px; background: rgb(11 12 15 / 0.55); box-shadow: inset 0 0 0 1.5px rgb(244 241 234 / 0.4); transition: box-shadow 150ms ease; }
   .field:focus-within { box-shadow: inset 0 0 0 2px var(--color-ink); }
   .field-wrong { box-shadow: inset 0 0 0 2px var(--color-alert); }
@@ -83,7 +83,7 @@
     .icon-btn:hover:not(:disabled) { color: var(--color-ink); }
     .btn:hover:not(:disabled) { opacity: 0.88; }
     .chip:hover:not([aria-pressed="true"], :disabled), .knob:hover:not(:disabled), .win:hover, .part:hover:not([aria-current]) { background: rgb(244 241 234 / 0.16); color: var(--color-ink); }
-    .win-close:hover { background: #c42b1c; color: #fff; }
+    .win-close:hover { background: #e81123; color: #fff; }
     .menu-item:hover { background: rgb(244 241 234 / 0.1); }
   }
 }

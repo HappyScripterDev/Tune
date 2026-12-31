@@ -120,9 +120,9 @@ test('genre only for exactly this artist', () => {
 })
 
 test('every upload gives a newer version', () => {
-  expect(nextVersion('1.4.0', 'v0.0.0')).toBe('1.4.0')
-  expect(nextVersion('1.4.0', 'v1.4.0')).toBe('1.4.1')
-  expect(nextVersion('1.4.0', 'v1.4.9')).toBe('1.4.10')
-  expect(nextVersion('2.0.0', 'v1.9.9')).toBe('2.0.0')
-  expect(nextVersion('1.10.0', 'v1.9.9')).toBe('1.10.0')
+  expect(nextVersion('1.0.0', [])).toBe('1.0.0')
+  expect(nextVersion('1.0.0', ['v1.5.0', 'v1.4.0'])).toBe('1.0.0')
+  expect(nextVersion('1.0.0', ['v1.0.0', 'v1.5.0'])).toBe('1.0.1')
+  expect(nextVersion('1.0.0', ['v1.0.9', 'v1.0.10'])).toBe('1.0.11')
+  expect(nextVersion('2.0.0', ['v1.9.9'])).toBe('2.0.0')
 })

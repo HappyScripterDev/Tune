@@ -15,7 +15,7 @@ import { Updates } from './updates'
 protocol.registerSchemesAsPrivileged([{ scheme: 'kulisse', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
 app.setAppUserModelId('app.kulisse.desktop')
-// Up to version 1.1 the app was called Kulisse. Folder and app ID stay, so playlists and shortcuts survive the new name.
+// The app used to be called Kulisse. Folder and app ID stay, so playlists and shortcuts survive the new name.
 app.setPath('userData', process.env.KULISSE_DATA ? resolve(process.env.KULISSE_DATA) : join(app.getPath('appData'), 'kulisse'))
 
 const root = resolve(import.meta.dirname, '../renderer')

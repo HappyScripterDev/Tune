@@ -5,8 +5,11 @@ Every push to `main` that touches the app becomes a release. [`release.yml`](../
 1. It picks the version. If the one in `package.json` is already out, the last number goes up by one. For a bigger step, change `version` yourself.
 2. On Windows and Ubuntu it checks types, runs the tests, builds the packages and starts the result.
 3. If all of that worked on both systems, it publishes the installer, the AppImage, the .deb and the two `latest*.yml` files that installed copies of Tune look at.
+4. It installs an older build on both systems, lets it update itself to the new release and checks that the account is still there.
 
-If a step fails, nothing is published. Changes to docs or the website do not start a release.
+To write your own release notes, add `.github/notes/<version>.md` before you push. Otherwise GitHub lists the merged pull requests.
+
+If one of the first two steps fails, nothing is published. Changes to docs or the website do not start a release.
 
 Installed copies ask GitHub every 15 minutes. People see a button and decide themselves when to update.
 
