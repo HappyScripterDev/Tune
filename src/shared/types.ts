@@ -86,6 +86,8 @@ export interface Fade { out: number; in: number; hold: boolean }
 
 /** What the small bar shows while the window is minimised */
 export interface BarState { title: string; artist: string; cover?: string; playing: boolean; liked: boolean; canSkip: boolean; progress: number; language: Language; reduce: boolean; /** Position in the track for the lyrics */ time: number; rate: number }
+/** Where the sound comes out. Windows sometimes gives a device a new ID, its name helps to find it again. */
+export interface Output { id: string; label: string }
 export type BarAction = 'toggle' | 'next' | 'previous' | 'like'
 
 export type Size = 'small' | 'normal' | 'large'
@@ -99,12 +101,14 @@ export interface Settings {
   barLyrics: boolean
   /** Where the bar was dragged to. Only the main process changes this. */
   barAt: { x: number; y: number } | null
+  /** `null`: whatever the system uses */
+  output: Output | null
   /** Same loudness for all tracks */
   level: boolean
   /** Keep playing matching songs after the last track */
   endless: boolean
   discord: boolean
-  /** Application ID from the Discord developer portal */
+  /** Own application from the Discord developer portal, only from versions before 1.1 */
   discordId: string
   language: Language
   reduceMotion: boolean
@@ -177,6 +181,8 @@ export interface SearchResult {
 }
 
 export interface ImportResult {
+  /** Shared album, artist or playlist that Tune can open directly */
+  id?: string
   title: string
   tracks: Track[]
   /** Without an account Spotify hands out 100 tracks at most */
@@ -185,7 +191,7 @@ export interface ImportResult {
   missing: number
 }
 
-export type ErrorCode = 'throttled' | 'offline' | 'unplayable' | 'not-found' | 'bad-link' | 'unsupported-link' | 'missing-file' | 'bad-file' | 'bad-backup' | 'bad-name' | 'bad-email' | 'bad-password' | 'email-taken' | 'wrong-login' | 'wrong-password' | 'unknown'
+export type ErrorCode = 'throttled' | 'offline' | 'unplayable' | 'not-found' | 'bad-link' | 'too-long' | 'unsupported-link' | 'missing-file' | 'bad-file' | 'bad-backup' | 'bad-name' | 'bad-email' | 'bad-password' | 'email-taken' | 'wrong-login' | 'wrong-password' | 'unknown'
 
 export type Result<T> = { ok: true; value: T } | { ok: false; code: ErrorCode }
 
@@ -258,6 +264,13 @@ export interface KulisseApi {
     genre(artist: string): Promise<Result<string>>
   }
   importLink(url: string): Promise<Result<ImportResult>>
+  share: {
+    /** Copies the link. The number says how many own files it cannot contain. */
+    copy(title: string, tracks: Track[], id?: string): Promise<Result<number>>
+    /** The link Tune was opened with, once */
+    take(): Promise<Result<ImportResult | null>>
+    onNew(listener: () => void): () => void
+  }
   lyrics(track: Track): Promise<Result<LyricsData>>
   palette(cover: string): Promise<Result<string[]>>
   library: {

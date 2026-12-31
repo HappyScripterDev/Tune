@@ -1,11 +1,12 @@
 import { BLEND_MODES, BLEND_SECONDS } from '@shared/blend'
 import { PASSWORD } from '@shared/account'
-import type { ErrorCode, Size } from '@shared/types'
+import type { ErrorCode, Output, Size } from '@shared/types'
 import { GLOWS, LYRICS_SHIFT, SIZES } from '@shared/validate'
-import { CassetteTape, FolderOpen, Info, Keyboard, type LucideIcon, MicVocal, Minus, Palette, PictureInPicture2, Play, Plus, SlidersHorizontal, UserRound, Users, X } from 'lucide-react'
-import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
+import { CassetteTape, ChevronDown, FolderOpen, Info, Keyboard, type LucideIcon, MicVocal, Minus, Palette, PictureInPicture2, Play, Plus, SlidersHorizontal, UserRound, Users, X } from 'lucide-react'
+import { type FormEvent, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { addFolder, openBackup, saveBackup } from '../actions'
-import { useDiscord } from '../discord'
+import { discordApp, useDiscord } from '../discord'
+import { findOutput, outputs } from '../sound/engine'
 import { useNav } from '../hooks'
 import { errorText, type Texts, useT } from '../i18n'
 import { useAccount } from '../state/account'
@@ -132,11 +133,36 @@ function Look({ t }: { t: Texts }) {
   )
 }
 
+function OutputRow({ t }: { t: Texts }) {
+  const { output } = useLibrary((s) => s.settings)
+  const [list, setList] = useState<Output[]>()
+  useEffect(() => {
+    const load = (): void => void outputs().then(setList)
+    load()
+    navigator.mediaDevices.addEventListener('devicechange', load)
+    return () => navigator.mediaDevices.removeEventListener('devicechange', load)
+  }, [])
+  const found = findOutput(list ?? [], output)
+  const set = (output: Output | null): void => useLibrary.getState().set({ output })
+  const choose = (e: MouseEvent<HTMLButtonElement>): void => {
+    const r = e.currentTarget.getBoundingClientRect()
+    useUi.getState().set({ menu: { x: r.left, y: r.bottom + 8, items: [
+      { label: t.outputSystem, on: !output, run: () => set(null) }, ...(list ?? []).map((d) => ({ label: d.label, on: d.id === found?.id, run: () => set(d) })),
+    ] } })
+  }
+  return (
+    <Row label={t.output} hint={output && list && !found ? t.outputGone(output.label) : t.outputHint}>
+      <button type="button" aria-haspopup="menu" className="btn btn-quiet press max-w-80" onClick={choose}><span className="truncate">{output?.label ?? t.outputSystem}</span><ChevronDown className="shrink-0" /></button>
+    </Row>
+  )
+}
+
 function Playback({ t }: { t: Texts }) {
   const { level, endless, blend } = useLibrary((s) => s.settings)
   const set = useLibrary((s) => s.set)
   return (
     <>
+      <OutputRow t={t} />
       <Toggle label={t.endless} hint={t.endlessHint} on={endless} onChange={(endless) => set({ endless })} />
       <Toggle label={t.level} hint={t.levelHint} on={level} onChange={(level) => set({ level })} />
       <Choices label={t.blend} hint={t.blendHints[blend.mode]} value={blend.mode} options={BLEND_MODES} names={t.blends} onChange={(mode) => set({ blend: { ...blend, mode } })} />
@@ -204,27 +230,14 @@ function LibraryPart({ t }: { t: Texts }) {
   )
 }
 
-/** Discord wants an application of its own for the status. Its ID is not a secret. */
 function DiscordPart({ t }: { t: Texts }) {
-  const { discord, discordId } = useLibrary((s) => s.settings)
+  const { discord } = useLibrary((s) => s.settings)
   const set = useLibrary((s) => s.set)
   const state = useDiscord((s) => s.state)
-  const [value, setValue] = useState(discordId)
-  const wrong = value !== '' && !/^\d{17,20}$/.test(value)
   return (
     <>
       <Toggle label={t.discord} hint={t.discordHint} on={discord} onChange={(discord) => set({ discord })} />
-      {discord && (
-        <div className="mt-1 rounded-[22px] bg-[rgb(244_241_234/0.07)] px-5 py-4 text-small">
-          <p className="text-ink-2">{t.discordHow}</p>
-          <div className="mt-3 flex items-center gap-4">
-            <input type="text" inputMode="numeric" autoComplete="off" spellCheck={false} maxLength={20} aria-label={t.discordId} aria-invalid={wrong} placeholder={t.discordId} value={value}
-              onChange={(e) => { const id = e.target.value.trim(); setValue(id); set({ discordId: /^\d{17,20}$/.test(id) ? id : '' }) }} className="num min-w-0 flex-1 border-b-2 border-ink bg-transparent py-1.5 outline-none placeholder:text-ink-3" />
-            <Action onClick={() => window.open('https://discord.com/developers/applications')}>{t.discordOpen}</Action>
-          </div>
-          <p role="status" className={`mt-2.5 ${wrong || state === 'bad-id' ? 'text-alert' : 'text-ink-2'}`}>{wrong ? t.discordWrong : t.discordStates[state]}</p>
-        </div>
-      )}
+      {discord && state !== 'off' && <p role="status" className={`mt-1 text-small ${state === 'bad-id' ? 'text-alert' : 'text-ink-2'}`}>{t.discordStates[state]}</p>}
     </>
   )
 }
@@ -257,7 +270,7 @@ function About({ t }: { t: Texts }) {
   )
 }
 
-const PARTS: { id: keyof Texts['parts']; icon: LucideIcon; show(props: { t: Texts }): ReactNode }[] = [
+const ALL: { id: keyof Texts['parts']; icon: LucideIcon; show(props: { t: Texts }): ReactNode }[] = [
   { id: 'account', icon: UserRound, show: Account }, { id: 'general', icon: SlidersHorizontal, show: General }, { id: 'look', icon: Palette, show: Look },
   { id: 'playback', icon: Play, show: Playback }, { id: 'lyrics', icon: MicVocal, show: LyricsPart }, { id: 'bar', icon: PictureInPicture2, show: MiniBar },
   { id: 'mixes', icon: CassetteTape, show: Mixtapes }, { id: 'library', icon: FolderOpen, show: LibraryPart }, { id: 'discord', icon: Users, show: DiscordPart },
@@ -265,6 +278,8 @@ const PARTS: { id: keyof Texts['parts']; icon: LucideIcon; show(props: { t: Text
 ]
 
 export function SettingsView() {
+  // Without an application Discord shows nothing, so there is nothing to set
+  const PARTS = ALL.filter((p) => p.id !== 'discord' || discordApp())
   const t = useT()
   const playing = usePlayer((s) => s.queue.index >= 0)
   const chosen = Math.min(useUi((s) => s.selected.settings ?? 0), PARTS.length - 1)

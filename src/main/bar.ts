@@ -42,8 +42,8 @@ export class Bar {
         main.focus()
       } else if (ACTIONS.includes(action as BarAction)) main.webContents.send('bar:action', action)
     })
-    ipcMain.on('bar:move', (event, dx: unknown, dy: unknown, done: unknown) => {
-      if (mine(event) && Number.isFinite(dx) && Number.isFinite(dy)) this.drag(dx as number, dy as number, done === true)
+    ipcMain.on('bar:move', (event, dx: unknown, dy: unknown, step: unknown) => {
+      if (mine(event) && Number.isFinite(dx) && Number.isFinite(dy)) this.drag(dx as number, dy as number, step)
     })
     main.on('minimize', () => this.update())
     for (const name of ['restore', 'show', 'focus'] as const) main.on(name as 'restore', () => this.update())
@@ -82,10 +82,11 @@ export class Bar {
     this.window.setBounds({ x: this.at.x - AWAY, y: this.at.y, width: WIDTH, height })
   }
 
-  private drag(dx: number, dy: number, done: boolean): void {
-    this.grabbed ??= this.at
+  private drag(dx: number, dy: number, step: unknown): void {
+    // A drag whose end got lost must not move the next one
+    if (step === 'start' || !this.grabbed) this.grabbed = this.at
     this.place({ x: this.grabbed.x + dx, y: this.grabbed.y + dy })
-    if (!done) return
+    if (step !== 'end') return
     this.grabbed = undefined
     const area = screen.getDisplayNearestPoint(this.at).workArea
     const middle = Math.round(area.x + (area.width - WIDTH) / 2)

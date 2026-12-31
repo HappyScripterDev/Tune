@@ -1,7 +1,7 @@
 {
   "name": "tune",
   "productName": "Tune",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Music as a stage: a desktop player for YouTube, SoundCloud and your own files",
   "author": {
     "name": "HappyScripterDev",
@@ -67,6 +67,14 @@
     "electronLanguages": [
       "de",
       "en-US"
+    ],
+    "protocols": [
+      {
+        "name": "Tune link",
+        "schemes": [
+          "tune"
+        ]
+      }
     ],
     "win": {
       "target": [

@@ -1,6 +1,6 @@
 import { shiftDelay } from '@shared/pitch'
 import { BANDS, response, shapes, shiftFor } from '@shared/sound'
-import type { Sound, Source } from '@shared/types'
+import type { Output, Sound, Source } from '@shared/types'
 import { current } from '@shared/queue'
 import { texts } from '../i18n'
 import { useLibrary } from '../state/library'
@@ -20,6 +20,22 @@ let mode: Mode = 'off'
 let wanted: Mode = 'off'
 let busy = false
 let broken = 0
+
+/** Device the sound comes out of, empty means the one the system uses */
+let sink = ''
+
+/** Everything you can hear Tune on. The names come from the system. */
+export const outputs = async (): Promise<Output[]> =>
+  (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audiooutput' && d.label && d.deviceId !== 'default' && d.deviceId !== 'communications')
+    .map((d) => ({ id: d.deviceId, label: d.label.replace(/ \([0-9a-f]{4}:[0-9a-f]{4}\)$/i, '') }))
+export const findOutput = (list: Output[], want: Output | null): Output | undefined => want ? (list.find((d) => d.id === want.id) ?? list.find((d) => d.label === want.label)) : undefined
+
+async function route(): Promise<void> {
+  if (!ctx) return
+  // Missing in TypeScript's own list
+  const at = ctx as AudioContext & { sinkId: string; setSinkId(id: string): Promise<void> }
+  if (at.sinkId !== sink) await at.setSinkId(sink)
+}
 
 /** Reverb of a large room: noise that fades and gets duller on the way */
 function room(at: AudioContext): AudioBuffer {
@@ -89,6 +105,7 @@ window.kulisseTap = async () => {
   fresh.getVideoTracks().forEach((t) => t.stop())
   ctx ??= new AudioContext({ latencyHint: 'balanced' })
   nodes ??= await build(ctx)
+  await route()
   if (ctx.state === 'suspended') await ctx.resume()
   const old = { input, stream }
   stream = new MediaStream(fresh.getAudioTracks())
@@ -151,7 +168,8 @@ export function initSound(): void {
       sentBlend = blending
       window.kulisse.player.command({ type: 'blend', tail: blend.mode === 'fade' ? blend.seconds : 0, two: blend.mode !== 'off' })
     }
-    const shape = !!track && shapes(sound, track.source)
+    // YouTube and SoundCloud play in their own frames, which only know the system's device. For another one the sound takes the way through here.
+    const shape = !!track && (sink !== '' || shapes(sound, track.source))
     const next: Mode = !started ? 'off' : shape ? 'shape' : track && ((!reduceMotion && useUi.getState().visible) || needsMeter(track)) ? 'listen' : 'off'
     if (track) apply(sound, track.source)
     if (next === wanted) return
@@ -159,8 +177,26 @@ export function initSound(): void {
     broken = 0
     void settle().then(() => track && apply(useLibrary.getState().settings.sound, track.source))
   }
+  /** A device that was unplugged falls back to the system's and returns by itself */
+  const plug = async (): Promise<void> => {
+    const found = findOutput(await outputs(), useLibrary.getState().settings.output)?.id ?? ''
+    if (found === sink) return
+    sink = found
+    await route().catch((error) => {
+      console.error('Klang', error)
+      sink = ''
+      useUi.getState().say(texts().outputFailed)
+      return route().catch(() => {})
+    })
+    update()
+  }
   update()
-  useLibrary.subscribe((s, old) => (s.settings !== old.settings || s.levels !== old.levels) && update())
+  void plug()
+  navigator.mediaDevices.addEventListener('devicechange', () => void plug())
+  useLibrary.subscribe((s, old) => {
+    if (s.settings !== old.settings || s.levels !== old.levels) update()
+    if (s.settings.output !== old.settings.output) void plug()
+  })
   usePlayer.subscribe((s, old) => {
     const begins = !started && (s.state === 'loading' || s.state === 'playing')
     started ||= begins

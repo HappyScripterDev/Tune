@@ -1,13 +1,13 @@
 import { copyFile, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import type { AccountState } from '@shared/account'
 import { bestMatch } from '@shared/match'
-import { isMusicHost, parseLink } from '@shared/links'
+import { isMusicHost, parseLink, sharePart } from '@shared/links'
 import { BLEND_SECONDS } from '@shared/blend'
 import { TEMPO } from '@shared/sound'
 import { extractPalette } from '@shared/palette'
-import type { ImportResult, PlayerCommand, Result, SearchKind } from '@shared/types'
+import type { ImportResult, PlayerCommand, Result, SearchKind, Track } from '@shared/types'
 import { cleanBackup, cleanBar, cleanCover, cleanFade, cleanLibrary, cleanLines, cleanPresence, cleanSession, cleanTrack, isCollectionId, isDiscordId } from '@shared/validate'
-import { app, type BrowserWindow, dialog, ipcMain, nativeImage, shell } from 'electron'
+import { app, type BrowserWindow, clipboard, dialog, ipcMain, nativeImage, shell } from 'electron'
 import { AppError } from './errors'
 import { request } from './http'
 import type { Accounts } from './accounts'
@@ -20,10 +20,12 @@ import { importSpotify } from './music/spotify'
 import type { Bar } from './bar'
 import type { Discord } from './discord'
 import type { PlayerWindow } from './playerWindow'
+import { packShare, readShare } from './share'
 import type { Store } from './store'
+import type { Thumbs } from './thumbs'
 import type { Updates } from './updates'
 
-interface Deps { window: BrowserWindow; player: PlayerWindow; bar: Bar; discord: Discord; tap(mute: boolean): Promise<void>; music: MusicSource; store: Store; local: LocalFiles; wallpaper: string; accounts: Accounts; updates: Updates; flush(): Promise<void> }
+interface Deps { window: BrowserWindow; player: PlayerWindow; bar: Bar; thumbs: Thumbs; discord: Discord; takeLink(): string | undefined; tap(mute: boolean): Promise<void>; music: MusicSource; store: Store; local: LocalFiles; wallpaper: string; accounts: Accounts; updates: Updates; flush(): Promise<void> }
 
 /** Levelling never makes a track more than twice as loud */
 const LOUDEST = 2
@@ -34,7 +36,7 @@ const bad = (): never => {
 const OPEN = ['account:register', 'account:login', 'update:check', 'update:run']
 const track = (v: unknown) => cleanTrack(v) ?? bad()
 
-export function registerIpc({ window, player, bar, discord, tap, music, store, local, wallpaper, accounts, updates, flush }: Deps): void {
+export function registerIpc({ window, player, bar, thumbs, discord, takeLink, tap, music, store, local, wallpaper, accounts, updates, flush }: Deps): void {
   const mine = (event: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent): boolean => event.senderFrame === window.webContents.mainFrame
   const handle = <T>(channel: string, run: (...args: unknown[]) => Promise<T> | T): void => {
     ipcMain.handle(channel, async (event, ...args): Promise<Result<T>> => {
@@ -71,6 +73,7 @@ export function registerIpc({ window, player, bar, discord, tap, music, store, l
     await accounts.logout()
     void player.command({ type: 'stop' })
     bar.show(null)
+    thumbs.show(null)
     void discord.show('', null)
     // Answer first, then reload
     setImmediate(() => window.webContents.reload())
@@ -116,7 +119,33 @@ export function registerIpc({ window, player, bar, discord, tap, music, store, l
     return id ? music.related(id) : []
   })
 
+  /** A list somebody shared from Tune */
+  const openShare = async (url: string): Promise<ImportResult> => {
+    const shared = readShare(sharePart(url) ?? '')
+    if (!shared) throw new AppError('bad-link')
+    if (shared.collection) {
+      const { id, title, tracks } = await music.collection(shared.collection)
+      return { id, title: title || shared.title, tracks, truncated: false, missing: 0 }
+    }
+    const found = new Map((await music.tracks(shared.items.filter((i) => typeof i === 'string'))).map((t) => [t.ref, t]))
+    const tracks = shared.items.flatMap((i): Track[] => { const t = typeof i === 'string' ? found.get(i) : i; return t ? [t] : [] })
+    if (tracks.length === 0) throw new AppError('not-found')
+    return { title: shared.title, tracks, truncated: false, missing: shared.items.length - tracks.length }
+  }
+  handle('share:copy', (title, tracks, id) => {
+    if (typeof title !== 'string' || !title.trim() || !Array.isArray(tracks) || (id !== undefined && !isCollectionId(id))) return bad()
+    const packed = packShare(title.trim().slice(0, 200), tracks.map(track), id)
+    if (!packed) throw new AppError('too-long')
+    clipboard.writeText(packed.link)
+    return packed.missing
+  })
+  handle('share:take', () => {
+    const url = takeLink()
+    return url ? openShare(url) : null
+  })
+
   handle('import', async (url): Promise<ImportResult> => {
+    if (typeof url === 'string' && sharePart(url)) return openShare(url)
     const link = typeof url === 'string' && url.length < 2000 ? parseLink(url) : null
     if (!link) throw new AppError(typeof url === 'string' && isMusicHost(url) ? 'unsupported-link' : 'bad-link')
     if (link.source === 'spotify') return importSpotify(link.kind, link.id)
@@ -236,7 +265,10 @@ export function registerIpc({ window, player, bar, discord, tap, music, store, l
     return null
   })
   ipcMain.on('bar:state', (event, state: unknown) => {
-    if (mine(event)) bar.show(cleanBar(state))
+    if (!mine(event)) return
+    const clean = cleanBar(state)
+    bar.show(clean)
+    thumbs.show(clean)
   })
   ipcMain.on('bar:lyrics', (event, lines: unknown) => {
     if (mine(event)) bar.lyrics(cleanLines(lines))

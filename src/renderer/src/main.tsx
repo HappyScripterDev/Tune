@@ -5,6 +5,7 @@ import { texts } from './i18n'
 import { initBar } from './bar'
 import { initDiscord } from './discord'
 import { initSound } from './sound/engine'
+import { initShare } from './share'
 import { initLevel, keepLevel } from './sound/level'
 import { useAccount } from './state/account'
 import { beforeClose, initLibrary, useLibrary } from './state/library'
@@ -36,3 +37,4 @@ initDiscord()
 initSync()
 initMixes()
 root.render(<StrictMode><App /></StrictMode>)
+initShare()

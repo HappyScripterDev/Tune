@@ -24,6 +24,9 @@ Some videos may only be played on youtube.com. Choose another version from the s
 **The lyrics are missing or late.**
 They come from [LRCLIB](https://lrclib.net), where anyone can add them. You can shift the timing under Settings, Lyrics.
 
+**A shared link does nothing.**
+The browser asks once whether it may open Tune. If it does not ask, copy the link and press <kbd>Ctrl</kbd> <kbd>V</kbd> in Tune.
+
 **The animations are missing.**
 Check **Reduce motion** under Settings, Appearance.
 

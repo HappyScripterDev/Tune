@@ -1,8 +1,9 @@
-import { parseLink } from '@shared/links'
+import { parseLink, sharePart } from '@shared/links'
 import type { Mix, Track } from '@shared/types'
 import { errorText, texts } from './i18n'
 import { useLibrary } from './state/library'
 import { refreshNow } from './state/sync'
+import { canShare, openShared, share } from './share'
 import { usePlayer } from './state/player'
 import { mixAgain } from './state/mixes'
 import { type MenuItem, useUi } from './state/ui'
@@ -29,6 +30,8 @@ export function askRemove(id: string, name: string): void {
   } } })
 }
 
+export const shareItem = (title: string, tracks: Track[], id?: string): MenuItem[] => (canShare(tracks) ? [{ label: texts().share, run: () => void share(title, tracks, id) }] : [])
+
 export async function saveBackup(id?: string): Promise<void> {
   const r = await window.kulisse.backup.save(id)
   if (!r.ok) useUi.getState().say(errorText(r.code))
@@ -44,8 +47,10 @@ export async function openBackup(): Promise<void> {
 export function ownMenu(id: string, title: string): MenuItem[] {
   const t = texts()
   const { playlists, editPlaylist } = useLibrary.getState()
+  const list = playlists.find((p) => p.id === id)
   return [
-    ...(playlists.find((p) => p.id === id)?.link ? [
+    ...shareItem(title, list?.tracks ?? [], id),
+    ...(list?.link ? [
       { label: t.refreshNow, run: () => void refreshNow(id, title) },
       { label: t.refreshStop, run: () => editPlaylist(id, ({ link: _link, known: _known, ...p }) => p) },
     ] : []),
@@ -64,6 +69,7 @@ export function mixMenu(mix: Mix): MenuItem[] {
   const t = texts()
   const { say } = useUi.getState()
   return [
+    ...shareItem(mixTitle(mix), mix.tracks),
     { label: t.mixSave, run: () => {
       const name = mixTitle(mix)
       useLibrary.getState().createPlaylist(name, mix.tracks)
@@ -99,6 +105,7 @@ export function trackMenu(track: Track, extra: MenuItem[] = []): MenuItem[] {
     { label: t.addQueue, run: () => { usePlayer.getState().add([track], 'end'); say(t.addedQueue) } },
     { label: t.addPlaylist, run: () => {}, items: playlistMenu([track]) },
     { label: likes.some((l) => l.id === track.id) ? t.unlike : t.like, run: () => toggleLike(track) },
+    ...shareItem(track.title, [track]),
     ...(track.album?.id ? [{ label: t.toAlbum, run: () => go({ view: 'list', id: `yt:${track.album!.id}` }) }] : []),
     ...(artist ? [{ label: t.toArtist, run: () => go({ view: 'list', id: `yt:${artist.id}` }) }] : []),
     ...extra,
@@ -126,5 +133,6 @@ export async function addFolder(): Promise<void> {
 export function pasteLink(event: ClipboardEvent): void {
   if (event.target instanceof HTMLInputElement) return
   const url = event.clipboardData?.getData('text') ?? ''
-  if (parseLink(url)) useUi.getState().go({ view: 'import', url: url.trim() })
+  if (sharePart(url)) openShared(url)
+  else if (parseLink(url)) useUi.getState().go({ view: 'import', url: url.trim() })
 }

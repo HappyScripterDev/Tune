@@ -1,8 +1,9 @@
-import { Bookmark, Ellipsis, Play, Search, Shuffle, X } from 'lucide-react'
+import { Bookmark, Ellipsis, Play, Search, Share2, Shuffle, X } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { mixMenu, moveTrack, ownMenu, playlistMenu, trackMenu } from '../actions'
 import { names } from '../format'
 import { errorText, useT } from '../i18n'
+import { canShare, share } from '../share'
 import { useLibrary } from '../state/library'
 import { usePlayer } from '../state/player'
 import { nav, useUi } from '../state/ui'
@@ -126,6 +127,13 @@ function Tools({ id, data, onFilter }: { id: string; data: ListData; onFilter():
     if (!p.queue.shuffle) p.toggleShuffle()
     p.play(tracks, Math.floor(Math.random() * tracks.length))
   }
+  const keep = (): void => {
+    const { back, go, say } = useUi.getState()
+    const own = useLibrary.getState().createPlaylist(data.title, tracks)
+    back()
+    go({ view: 'list', id: own })
+    say(t.recapSaved(data.title))
+  }
   const more = (e: React.MouseEvent): void => useUi.getState().set({ menu: { x: e.clientX, y: e.clientY, items: [
     ...(tracks.length > 0 ? [{ label: t.addQueue, run: () => { usePlayer.getState().add(tracks, 'end'); useUi.getState().say(t.addedQueue) } }, { label: t.addPlaylist, run: () => {}, items: playlistMenu(tracks) }] : []),
     ...(id.startsWith('own:') ? ownMenu(id, data.title) : []),
@@ -139,6 +147,8 @@ function Tools({ id, data, onFilter }: { id: string; data: ListData; onFilter():
       </>}
       {tracks.length > 0 && <IconButton label={t.filter} onClick={onFilter}><Search /></IconButton>}
       {collection && <IconButton label={saved ? t.dropAlbum : t.keepAlbum} on={saved} onClick={() => useUi.getState().say(useLibrary.getState().toggleCollection(collection) ? t.kept : t.dropped)}><Bookmark fill={saved ? 'currentColor' : 'none'} /></IconButton>}
+      {id === 'shared' && tracks.length > 1 && <IconButton label={t.shareKeep} onClick={keep}><Bookmark /></IconButton>}
+      {canShare(tracks) && <IconButton label={t.share} onClick={() => void share(data.title, tracks, id)}><Share2 /></IconButton>}
       <IconButton label={t.more} onClick={more}><Ellipsis /></IconButton>
     </>
   )

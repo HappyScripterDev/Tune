@@ -3,6 +3,10 @@ export type MusicLink =
   | { source: 'spotify'; kind: 'playlist' | 'album' | 'track'; id: string }
   | { source: 'soundcloud'; url: string }
 
+export const SHARE_PAGE = 'https://happyscripterdev.github.io/Tune/open/'
+/** The packed part of a link shared from Tune, from the web page or as tune:// */
+export const sharePart = (input: string): string | null => /^\s*(?:tune:\/\/open\/|https:\/\/happyscripterdev\.github\.io\/Tune\/open\/?#)([\w-]{8,100000})\/?\s*$/i.exec(input)?.[1] ?? null
+
 /** A known site, but maybe a channel or artist that Tune cannot import */
 export const isMusicHost = (input: string): boolean => /^\s*(https?:\/\/)?([\w-]+\.)*(youtube\.com|youtu\.be|spotify\.com|soundcloud\.com)(\/|$)/i.test(input)
 

@@ -17,4 +17,10 @@ Installed copies ask GitHub every 15 minutes. People see a button and decide the
 
 [`pages.yml`](../.github/workflows/pages.yml) publishes the `website` folder after every change on `main`. It needs one click first: **Settings, Pages, Source: GitHub Actions**.
 
+The page behind shared links is [`website/open`](../website/open).
+
+## Discord
+
+The status needs one application for everyone. Create it once at the [Discord developer portal](https://discord.com/developers/applications), call it Tune and put its application ID into [`src/shared/discord.ts`](../src/shared/discord.ts). The ID is public. While it is empty, Tune hides the setting.
+
 To link a Discord server, put the invite code into `DISCORD` at the top of [`website/main.js`](../website/main.js). The buttons and the live member count appear by themselves. Use an invite that never expires.

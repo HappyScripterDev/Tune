@@ -14,7 +14,7 @@ Everything works with the mouse or the keyboard. The logo in the top left corner
 | <kbd>Ctrl</kbd> <kbd>K</kbd> | Search |
 | <kbd>Ctrl</kbd> <kbd>F</kbd> | Filter the open list |
 | <kbd>Ctrl</kbd> <kbd>1</kbd> to <kbd>4</kbd> | Home, Playlists, Albums, Files |
-| <kbd>Ctrl</kbd> <kbd>V</kbd> | Open a copied music link |
+| <kbd>Ctrl</kbd> <kbd>V</kbd> | Open a copied music link or a link shared from Tune |
 | <kbd>K</kbd> | Sound desk |
 | <kbd>L</kbd> | Karaoke |
 | <kbd>F</kbd> | Full screen |
@@ -29,6 +29,14 @@ Everything works with the mouse or the keyboard. The logo in the top left corner
 - **Your files:** mp3, m4a, flac, ogg, opus and wav. Add folders under Settings, Library.
 
 Imported playlists look for new songs at every start and then every six hours. Tune never deletes songs from them, and songs you removed stay removed.
+
+## Sharing
+
+The share button in a list or in the now playing view copies a link. The menu of a song, playlist, mixtape or album has it too. Whoever has Tune opens the link in the browser with one click, or copies it and presses <kbd>Ctrl</kbd> <kbd>V</kbd> in Tune. They hear the songs at once and can save the list as their own playlist. It is a copy: later changes on your side do not reach them.
+
+The list itself sits in the link, so nothing is uploaded. A link holds about 150 songs. For a longer playlist, Tune offers to save a file instead. Your own music files cannot be shared, and Tune tells you how many are left out.
+
+The AppImage registers for these links only if your desktop integrates AppImages. If not, use <kbd>Ctrl</kbd> <kbd>V</kbd>.
 
 ## Lyrics
 
@@ -45,6 +53,12 @@ Tempo from ×0.5 to ×2, pitch by ±12 semitones, an equalizer with ten bands, a
 As soon as pitch, equalizer or reverb are on, Tune takes the sound of its own player window, processes it and plays the result. This adds 0.1 to 0.2 seconds of delay, which the lyrics make up for. Tune records nothing and listens to no microphone and no other program.
 
 SoundCloud does not allow a different tempo. Pitch, equalizer and reverb work there too.
+
+## Output device
+
+Under Settings, Playback you choose the headphones or speakers for Tune. Other programs stay where they are. If you unplug the device, the music goes on through the system's device and comes back when you plug it in again.
+
+YouTube's player only knows the system's device. For any other one, Tune takes the sound the way described above, so the same 0.1 to 0.2 seconds of delay apply.
 
 ## Transitions
 
@@ -69,6 +83,10 @@ After the last song, Tune goes on with matching ones. The moon icon stops the mu
 
 If you minimise Tune while music plays, a small bar appears at the top of the screen with cover, like, previous, pause, next and the current line of the lyrics. Drag it anywhere. Near the top centre it snaps back into place.
 
+## Windows taskbar
+
+Rest the mouse on Tune in the taskbar while a song is loaded: the preview has buttons for previous, play and next.
+
 ## Recap
 
 On 1 December, your year appears on the home page and stays until the end of January: minutes, top songs, top artists, and the songs as a playlist. It covers 1 December to 30 November. A song counts after 30 seconds.
@@ -79,8 +97,4 @@ An account keeps the library of one person on this PC apart from the others. It 
 
 ## Discord status
 
-Off by default. Discord asks every program for its own application:
-
-1. Turn on **Discord status** in the settings and choose **Open Discord page**.
-2. Create an application there and call it Tune.
-3. Copy the application ID and paste it into Tune.
+Not in this version. Until 1.0 everybody had to create an application on Discord first. It comes back with one application for everyone, so that a single switch is enough. If you entered your own application ID in 1.0, it keeps working.

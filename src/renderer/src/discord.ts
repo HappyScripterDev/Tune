@@ -1,3 +1,4 @@
+import { DISCORD_APP } from '@shared/discord'
 import { current } from '@shared/queue'
 import type { DiscordState, Presence } from '@shared/types'
 import { create } from 'zustand'
@@ -5,6 +6,8 @@ import { names } from './format'
 import { useLibrary } from './state/library'
 import { rateOf, usePlayer } from './state/player'
 
+/** The built-in application. Whoever entered an own one before 1.1 keeps it. */
+export const discordApp = (): string => DISCORD_APP || useLibrary.getState().settings.discordId
 export const useDiscord = create<{ state: DiscordState }>()(() => ({ state: 'off' }))
 
 /** Shows the current track on Discord while it plays. Switched off, nothing leaves the PC. */
@@ -15,12 +18,12 @@ export function initDiscord(): void {
   let again: ReturnType<typeof setTimeout> | undefined
   const send = async (): Promise<void> => {
     timer = undefined
-    const { discord, discordId } = useLibrary.getState().settings
+    const { discord } = useLibrary.getState().settings
     const { queue, state, time, duration, at } = usePlayer.getState()
     // The status should not flicker between two tracks
     if (state === 'loading') return
     const track = current(queue)?.track
-    const id = discord ? discordId : ''
+    const id = discord ? discordApp() : ''
     let presence: Presence | null = null
     if (id && track && state === 'playing') {
       const rate = rateOf(track)

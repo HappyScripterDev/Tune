@@ -1,7 +1,7 @@
 import { activeIndex } from '@shared/lyrics'
 import type { BarState, LyricLine } from '@shared/types'
 import { Heart, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
-import { type PointerEvent, useEffect, useRef, useState } from 'react'
+import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { BarBridge } from '../../preload/bar'
 import './bar.css'
@@ -18,31 +18,32 @@ const words = {
 const SLOP = 4
 
 function useDrag() {
-  const from = useRef<{ x: number; y: number; moving: boolean }>(undefined)
-  const by = (e: PointerEvent): [number, number] => [e.screenX - from.current!.x, e.screenY - from.current!.y]
-  const drop = (e: PointerEvent): void => {
-    if (!from.current) return
-    if (from.current.moving) bar.move(...by(e), true)
-    else from.current = undefined
-  }
+  const moved = useRef(false)
   return {
-    onPointerDown: (e: PointerEvent) => {
-      if (e.button === 0) from.current = { x: e.screenX, y: e.screenY, moving: false }
+    onPointerDown: ({ button, screenX, screenY, currentTarget, pointerId }: ReactPointerEvent) => {
+      moved.current = false
+      if (button !== 0) return
+      let by: [number, number] = [0, 0]
+      // On the window, not on the bar: with a quick pull the very first movement is already outside
+      const listen = new AbortController()
+      const step = (e: PointerEvent): void => {
+        if (e.type !== 'pointercancel') by = [e.screenX - screenX, e.screenY - screenY]
+        if (e.type === 'pointermove' && e.buttons & 1) {
+          if (!moved.current && Math.hypot(...by) < SLOP) return
+          if (!moved.current) currentTarget.setPointerCapture(pointerId)
+          bar.move(...by, moved.current ? 'move' : 'start')
+          moved.current = true
+          return
+        }
+        listen.abort()
+        if (moved.current) bar.move(...by, 'end')
+      }
+      for (const type of ['pointermove', 'pointerup', 'pointercancel'] as const) addEventListener(type, step, { signal: listen.signal })
     },
-    onPointerMove: (e: PointerEvent) => {
-      if (!from.current || !(e.buttons & 1)) return
-      const [dx, dy] = by(e)
-      if (!from.current.moving && Math.hypot(dx, dy) < SLOP) return
-      if (!from.current.moving) e.currentTarget.setPointerCapture(e.pointerId)
-      from.current.moving = true
-      bar.move(dx, dy, false)
-    },
-    onPointerUp: drop,
-    onPointerCancel: drop,
     // After a drag, letting go does not count as a click
     onClickCapture: (e: React.MouseEvent) => {
-      if (from.current?.moving) e.stopPropagation()
-      from.current = undefined
+      if (moved.current) e.stopPropagation()
+      moved.current = false
     },
   }
 }

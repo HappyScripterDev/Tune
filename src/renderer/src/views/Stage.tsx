@@ -6,6 +6,7 @@ import { addFolder, askNewPlaylist, mixMenu, mixTitle, ownMenu, trackMenu } from
 import { names } from '../format'
 import { useLoad, useNav, useReduce, useWheel } from '../hooks'
 import { errorText, useT } from '../i18n'
+import { share } from '../share'
 import { useLibrary } from '../state/library'
 import { useMixing } from '../state/mixes'
 import { useCurrent, usePlayer } from '../state/player'
@@ -80,7 +81,7 @@ function useItems(tab: Tab): { items: Item[]; first: number; note?: { text: stri
     return { items, first: files.tracks.length > 0 ? 1 : 0 }
 
     function saved(c: (typeof albums)[number]): Item {
-      return { key: c.id, title: c.title, subtitle: c.subtitle || t[c.kind], cover: c.cover, action: t.open, open: () => go({ view: 'list', id: c.id, title: c.title, cover: c.cover }), menu: () => [{ label: t.dropAlbum, run: () => useLibrary.getState().toggleCollection(c) }] }
+      return { key: c.id, title: c.title, subtitle: c.subtitle || t[c.kind], cover: c.cover, action: t.open, open: () => go({ view: 'list', id: c.id, title: c.title, cover: c.cover }), menu: () => [{ label: t.share, run: () => void share(c.title, [], c.id) }, { label: t.dropAlbum, run: () => useLibrary.getState().toggleCollection(c) }] }
     }
   }, [tab, t, history, playlists, albums, likes.length, files, home.value, home.error, home.retry, go, stats, mixes, mixing])
 }

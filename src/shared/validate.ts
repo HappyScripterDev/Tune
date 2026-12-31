@@ -1,7 +1,7 @@
 import { BLEND_MODES, BLEND_SECONDS, defaultBlend } from './blend'
 import { parseLink } from './links'
 import { BANDS, defaultSound, GAIN, PITCH, starters, TEMPO } from './sound'
-import type { ArtistRef, Backup, BarState, Blend, Collection, ErrorCode, Fade, Heard, Library, LyricLine, Mix, OwnPlaylist, PlayerEvent, PlayState, Presence, Session, Settings, Size, Sound, SoundProfile, Source, Track, YearStats } from './types'
+import type { ArtistRef, Backup, BarState, Blend, Collection, ErrorCode, Fade, Heard, Library, LyricLine, Mix, Output, OwnPlaylist, PlayerEvent, PlayState, Presence, Session, Settings, Size, Sound, SoundProfile, Source, Track, YearStats } from './types'
 
 type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -73,7 +73,7 @@ export const GLOWS: Settings['glow'][] = ['dim', 'normal', 'bright']
 export const LYRICS_SHIFT = 5
 const size = (v: unknown): Size => SIZES.find((s) => s === v) ?? 'normal'
 
-export const defaultSettings: Settings = { language: 'de', reduceMotion: false, wallpaper: false, folders: [], volume: 0.7, sound: defaultSound, blend: defaultBlend, bar: true, barLyrics: true, barAt: null, level: true, endless: true, discord: false, discordId: '', resume: true, tray: false, size: 'normal', beams: true, glow: 'normal', lyricsSize: 'normal', lyricsShift: 0, mixes: true }
+export const defaultSettings: Settings = { language: 'de', reduceMotion: false, wallpaper: false, folders: [], volume: 0.7, sound: defaultSound, blend: defaultBlend, bar: true, barLyrics: true, barAt: null, output: null, level: true, endless: true, discord: false, discordId: '', resume: true, tray: false, size: 'normal', beams: true, glow: 'normal', lyricsSize: 'normal', lyricsShift: 0, mixes: true }
 
 function cleanSound(v: unknown): Sound {
   const s = isObj(v) ? v : {}
@@ -135,6 +135,12 @@ export function cleanPresence(v: unknown): Presence | null {
 export const cleanLines = (v: unknown): LyricLine[] | null =>
   Array.isArray(v) ? list(v, (l) => (isObj(l) && typeof l.text === 'string' && typeof l.start === 'number' && Number.isFinite(l.start) ? { text: l.text.slice(0, 500), start: l.start } : null), 3000) : null
 
+const cleanOutput = (v: unknown): Output | null => {
+  const id = isObj(v) ? str(v.id, 200) : undefined
+  const label = isObj(v) ? str(v.label, 300) : undefined
+  return id && label ? { id, label } : null
+}
+
 function cleanBlend(v: unknown): Blend {
   const b = isObj(v) ? v : {}
   return { mode: BLEND_MODES.find((m) => m === b.mode) ?? defaultBlend.mode, seconds: num(b.seconds, BLEND_SECONDS.min, BLEND_SECONDS.max, defaultBlend.seconds) }
@@ -182,6 +188,7 @@ export function cleanLibrary(v: unknown): Library {
       bar: s.bar !== false,
       barLyrics: s.barLyrics !== false,
       barAt: isObj(s.barAt) && Number.isFinite(s.barAt.x) && Number.isFinite(s.barAt.y) ? { x: s.barAt.x as number, y: s.barAt.y as number } : null,
+      output: cleanOutput(s.output),
       level: s.level !== false,
       endless: s.endless !== false,
       discord: s.discord === true,

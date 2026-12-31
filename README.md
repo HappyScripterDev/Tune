@@ -29,8 +29,8 @@ Tune searches YouTube Music, plays SoundCloud links and your own music files, an
 | <img src=".github/assets/lyrics.webp" alt="Now playing with synced lyrics"> | <img src=".github/assets/sound.webp" alt="Sound desk with tempo, pitch, equalizer and transitions"> |
 | Synced line by line, or word by word where LRCLIB has the timing. Press <kbd>L</kbd> for karaoke. | Tempo, pitch, ten equalizer bands, reverb and four kinds of transitions. Press <kbd>K</kbd>. |
 | **A mixtape** | **Settings** |
-| <img src=".github/assets/list.webp" alt="A mixtape opened as a list"> | <img src=".github/assets/settings.webp" alt="Settings, sorted into eleven categories"> |
-| Six new ones every day, built on your PC from what you like and play. | Eleven categories, from interface size to lyrics timing. |
+| <img src=".github/assets/list.webp" alt="A mixtape opened as a list"> | <img src=".github/assets/settings.webp" alt="Settings, sorted into categories"> |
+| Six new ones every day, built on your PC from what you like and play. | From interface size to lyrics timing. |
 
 <sub>Songs, artists and covers in these pictures are made up.</sub>
 
@@ -41,9 +41,11 @@ Tune searches YouTube Music, plays SoundCloud links and your own music files, an
 - **Listen:** crossfade from 1 to 12 seconds, even loudness, endless play, sleep timer
 - **Look:** colours and spotlights that follow the cover and the bass, cinema mode, your own background picture
 - **Mini bar:** minimise Tune and a small bar with controls and the current lyrics line stays on top. Drag it anywhere
+- **Share:** copy a link to a song, album or playlist. Anyone with Tune opens it with one click
+- **Your headphones:** choose the output device just for Tune
+- **Taskbar:** previous, play and next in the preview on Windows
 - **Recap:** your listening year, ready every 1 December
 - **Several people, one PC:** each account has its own library, stored locally
-- **Discord status:** optional and off by default
 - **English and German**
 
 Every feature is explained in [docs/FEATURES.md](docs/FEATURES.md).

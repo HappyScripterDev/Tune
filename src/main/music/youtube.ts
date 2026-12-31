@@ -3,6 +3,7 @@ import { Innertube, Log } from 'youtubei.js'
 import { AppError } from '../errors'
 import { request } from '../http'
 import { allTracks } from './pages'
+import { parseQueue } from './queue'
 import type { MusicSource } from './source'
 
 Log.setLevel(Log.Level.NONE)
@@ -137,6 +138,22 @@ async function artist(id: string): Promise<CollectionDetail> {
   return { id: `yt:${id}`, kind: 'artist', title, subtitle: '', tracks: tracksOf(songs?.contents ?? shelf?.contents), ...(cover ? { cover } : {}) }
 }
 
+const QUEUE = 100
+/** One deleted video makes YouTube refuse the whole request. Halving finds it, `tries` keeps links full of nonsense short. */
+async function queued(ids: string[], tries: { left: number }): Promise<Track[]> {
+  if (ids.length === 0 || tries.left <= 0) return []
+  try {
+    const answer: Any = await (await innertube()).actions.execute('/music/get_queue', { videoIds: ids, client: 'YTMUSIC', parse: false })
+    return parseQueue(answer.data)
+  } catch (error) {
+    if (error instanceof AppError) throw error
+    tries.left--
+    if (ids.length === 1) return []
+    const half = Math.ceil(ids.length / 2)
+    return [...await queued(ids.slice(0, half), tries), ...await queued(ids.slice(half), tries)]
+  }
+}
+
 export const youtube: MusicSource = {
   search: (query, kind: SearchKind): Promise<SearchResult> =>
     cached(`search:${kind}:${query.toLowerCase()}`, async () => {
@@ -169,6 +186,12 @@ export const youtube: MusicSource = {
       if (!found) throw new AppError('not-found')
       return found
     }),
+  tracks: async (videoIds) => {
+    const tries = { left: 40 }
+    const found: Track[] = []
+    for (let i = 0; i < videoIds.length; i += QUEUE) found.push(...await queued(videoIds.slice(i, i + QUEUE), tries))
+    return found
+  },
   alternatives: (track) =>
     cached(`alt:${track.id}`, async () => {
       const found: Any = await (await innertube()).music.search(`${track.title} ${track.artists[0]?.name ?? ''}`, { type: 'video' })

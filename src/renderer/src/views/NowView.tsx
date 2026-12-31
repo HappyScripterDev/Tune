@@ -1,10 +1,11 @@
 import { activeIndex } from '@shared/lyrics'
 import type { LyricLine, Size } from '@shared/types'
-import { Captions, Maximize, Minimize } from 'lucide-react'
+import { Captions, Maximize, Minimize, Share2 } from 'lucide-react'
 import { type CSSProperties, memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { names } from '../format'
 import { useLoad, useNav, useReduce } from '../hooks'
 import { errorText, useT } from '../i18n'
+import { canShare, share } from '../share'
 import { useLibrary } from '../state/library'
 import { livePosition, useCurrent, usePlayer } from '../state/player'
 import { useUi } from '../state/ui'
@@ -31,6 +32,7 @@ export function NowView({ lyrics }: { lyrics: boolean }) {
       <IconButton label={t.karaoke} onClick={() => go({ view: 'now', lyrics: true, karaoke: true })}><Captions /></IconButton>
       <IconButton label={t.queue} onClick={() => go({ view: 'list', id: 'queue' })}><ListMusic /></IconButton>
       <SleepButton />
+      {canShare([track]) && <IconButton label={t.share} onClick={() => void share(track.title, [track])}><Share2 /></IconButton>}
       <IconButton label={fullscreen ? t.exitFullscreen : t.fullscreen} onClick={() => window.kulisse.window.setFullscreen(!fullscreen)}>{fullscreen ? <Minimize /> : <Maximize />}</IconButton>
     </div>
   )

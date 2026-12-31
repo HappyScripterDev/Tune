@@ -1,10 +1,11 @@
 import type { SearchKind } from '@shared/types'
-import { parseLink } from '@shared/links'
+import { parseLink, sharePart } from '@shared/links'
 import { useEffect, useMemo, useState } from 'react'
 import { trackMenu } from '../actions'
 import { names } from '../format'
 import { useLoad } from '../hooks'
 import { errorText, useT } from '../i18n'
+import { openShared } from '../share'
 import { usePlayer } from '../state/player'
 import { nav, useUi } from '../state/ui'
 import { Cover } from '../ui/Cover'
@@ -40,6 +41,7 @@ export function SearchView() {
     else if (c) useUi.getState().go({ view: 'list', id: c.id, title: c.title, cover: c.cover })
   }
   const change = (text: string): void => {
+    if (sharePart(text)) return openShared(text)
     if (parseLink(text)) return useUi.getState().go({ view: 'import', url: text.trim() })
     setQuery(text)
     useUi.getState().select('search', 0)

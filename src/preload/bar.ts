@@ -7,7 +7,7 @@ const bar = {
   onOpen: (run: (open: boolean, top: boolean) => void) => void ipcRenderer.on('bar:open', (_event, open, top) => run(open, top)),
   act: (action: BarAction | 'restore') => ipcRenderer.send('bar:do', action),
   /** Distance from where the drag started */
-  move: (dx: number, dy: number, done: boolean) => ipcRenderer.send('bar:move', dx, dy, done),
+  move: (dx: number, dy: number, step: 'start' | 'move' | 'end') => ipcRenderer.send('bar:move', dx, dy, step),
 }
 export type BarBridge = typeof bar
 

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useReduce } from '../hooks'
 import { useT } from '../i18n'
@@ -64,13 +64,13 @@ function OpenMenu({ menu }: { menu: MenuData }) {
   }
   return (
     <div className="fixed inset-0 z-40" onPointerDown={(e) => e.target === e.currentTarget && close()} onContextMenu={(e) => { e.preventDefault(); close() }}>
-      <div ref={box} role="menu" onKeyDown={key} style={at} className="menu fixed max-h-[70vh] w-68 overflow-y-auto overscroll-contain rounded-[18px] bg-[rgb(28_30_35/0.97)] p-1.5 text-small shadow-[0_16px_48px_rgb(0_0_0/0.5)]">
+      <div ref={box} role="menu" onKeyDown={key} style={at} className="menu fixed max-h-[70vh] min-w-68 max-w-104 overflow-y-auto overscroll-contain rounded-[18px] bg-[rgb(28_30_35/0.97)] p-1.5 text-small shadow-[0_16px_48px_rgb(0_0_0/0.5)]">
         {sub && <button type="button" role="menuitem" className="menu-item flex w-full items-center gap-2 rounded-[12px] px-3 py-2 text-left text-ink-2" onClick={() => setSub(undefined)}><ChevronLeft size={15} />{t.back}</button>}
         {items.map((item, i) => (
-          <button key={i} type="button" role="menuitem" data-sub={item.items ? '1' : undefined} aria-haspopup={item.items ? 'menu' : undefined}
+          <button key={i} type="button" role="menuitem" aria-current={item.on || undefined} data-sub={item.items ? '1' : undefined} aria-haspopup={item.items ? 'menu' : undefined}
             className={`menu-item flex w-full items-center justify-between gap-3 rounded-[12px] px-3 py-2 text-left ${item.danger ? 'text-alert' : ''}`}
             onClick={() => { if (item.items) return setSub(item); close(); item.run() }}>
-            <span className="truncate">{item.label}</span>{item.items && <ChevronRight size={15} className="shrink-0 text-ink-3" />}
+            <span className="truncate">{item.label}</span>{item.items && <ChevronRight size={15} className="shrink-0 text-ink-3" />}{item.on && <Check size={15} className="shrink-0" />}
           </button>
         ))}
       </div>

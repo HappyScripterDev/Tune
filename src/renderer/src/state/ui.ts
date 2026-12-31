@@ -12,7 +12,7 @@ export type Route =
   | { view: 'import'; url?: string }
   | { view: 'settings' }
 
-export interface MenuItem { label: string; run(): void; items?: MenuItem[]; danger?: boolean }
+export interface MenuItem { label: string; run(): void; /** Marks the current choice */ on?: boolean; items?: MenuItem[]; danger?: boolean }
 export interface Menu { x: number; y: number; items: MenuItem[] }
 export interface Dialog { title: string; detail?: string; input?: { label: string; value: string }; confirm: string; danger?: boolean; run(value: string): void }
 

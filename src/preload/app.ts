@@ -34,6 +34,11 @@ const api: KulisseApi = {
     genre: (artist) => ipcRenderer.invoke('music:genre', artist),
   },
   importLink: (url) => ipcRenderer.invoke('import', url),
+  share: {
+    copy: (title, tracks, id) => ipcRenderer.invoke('share:copy', title, tracks, id),
+    take: () => ipcRenderer.invoke('share:take'),
+    onNew: (listener) => listen<undefined>('share:new', listener),
+  },
   lyrics: (track) => ipcRenderer.invoke('lyrics', track),
   palette: (cover) => ipcRenderer.invoke('palette', cover),
   library: { load: () => ipcRenderer.invoke('library:load'), save: (library) => ipcRenderer.invoke('library:save', library), onFlush: (run) => void ipcRenderer.on('app:flush', () => void run().finally(() => ipcRenderer.send('app:flushed'))) },

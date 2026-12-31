@@ -1,8 +1,10 @@
 import { Link } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { sharePart } from '@shared/links'
 import { useNav } from '../hooks'
 import { errorText, useT } from '../i18n'
 import { useLibrary } from '../state/library'
+import { openShared } from '../share'
 import { isLiving } from '../state/sync'
 import { useUi } from '../state/ui'
 import { Hints } from '../ui/Hints'
@@ -19,6 +21,7 @@ export function ImportView({ url = '' }: { url?: string }) {
   }, [])
   const run = async (): Promise<void> => {
     if (busy || !value.trim()) return
+    if (sharePart(value)) return openShared(value)
     setBusy(true)
     setProblem('')
     const r = await window.kulisse.importLink(value.trim())
