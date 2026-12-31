@@ -333,10 +333,9 @@
   const phone = /android|iphone|ipad/i.test(navigator.userAgent)
   $$('[data-get=main]').forEach((a) => { if (!phone) a.textContent = linux ? 'Download for Linux' : 'Download for Windows' })
   get(`https://api.github.com/repos/${REPO}`).then((r) => { stat('stars', r.stargazers_count); stat('issues', r.open_issues_count) }).catch(() => {})
-  get(`https://api.github.com/repos/${REPO}/releases?per_page=100`).then((all) => {
-    stat('downloads', all.flatMap((r) => r.assets).filter((a) => /\.(exe|AppImage|deb)$/.test(a.name)).reduce((n, a) => n + a.download_count, 0))
-    const latest = all.find((r) => !r.draft && !r.prerelease)
-    if (!latest) return
+  get(`https://api.github.com/repos/${REPO}/releases?per_page=100`).then((all) => stat('downloads', all.flatMap((r) => r.assets).filter((a) => /\.(exe|AppImage|deb)$/.test(a.name)).reduce((n, a) => n + a.download_count, 0))).catch(() => {})
+  // The list is not sorted by age, only this address names the current version
+  get(`https://api.github.com/repos/${REPO}/releases/latest`).then((latest) => {
     const file = (kind) => latest.assets.find((a) => a.name.endsWith(`.${kind}`))
     for (const a of $$('[data-get]')) {
       const f = file(a.dataset.get === 'main' ? (!linux ? 'exe' : /ubuntu|debian/i.test(navigator.userAgent) ? 'deb' : 'AppImage') : a.dataset.get)

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music shared from Tune</title>
+<meta name="description" content="Someone shared music with you. Open it in Tune, a free desktop player for Windows and Linux.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0c0f">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Music shared from Tune">
+<meta property="og:description" content="Open it in Tune, a free desktop player for Windows and Linux.">
+<meta property="og:image" content="https://happyscripterdev.github.io/Tune/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .shared { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 40px 20px; text-align: center; }
+  .shared img { width: 76px; height: 76px; }
+  .shared h1 { max-width: 16ch; overflow-wrap: anywhere; }
+  .shared p { max-width: 46ch; margin: 0; color: var(--ink-2); }
+  .shared .actions { justify-content: center; }
+</style>
+<script src="open.js" defer></script>
+</head>
+<body>
+<main class="shared">
+  <img src="../icon.svg" alt="Tune">
+  <h1 id="title">Someone shared music with you</h1>
+  <p id="about">This page needs JavaScript to read the link.</p>
+  <div class="actions" id="go" hidden>
+    <a class="solid" id="open">Open in Tune</a>
+    <button class="quiet" id="copy" type="button">Copy link</button>
+    <a class="quiet" href="../">Get Tune</a>
+  </div>
+  <p id="help" hidden>If nothing happens, copy the link and press Ctrl V in Tune.</p>
+</main>
+</body>
+</html>
