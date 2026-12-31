@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tune, a desktop music player for Windows and Linux</title>
+<meta name="description" content="Tune plays YouTube Music, SoundCloud links and your own files on a stage of big covers, live lyrics and light that moves with the bass. Free for Windows and Linux.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com https://discord.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<meta name="theme-color" content="#0b0c0f">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://happyscripterdev.github.io/Tune/">
+<meta property="og:title" content="Tune: put your music on stage">
+<meta property="og:description" content="A free desktop player for Windows and Linux with big covers, live lyrics and light that moves with the bass.">
+<meta property="og:image" content="https://happyscripterdev.github.io/Tune/og.jpg">
+<meta property="og:url" content="https://happyscripterdev.github.io/Tune/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="boot.js"></script>
+<script src="main.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="sign" viewBox="324 322.5 604.2 604.2"><path d="M460.7 387.3C462.7 375 479.1 357.9 522.5 340.8A302.1 302.1 0 1 1 329.7 566.2C343.6 520.6 366.8 468.6 392.2 443.7C400 433.3 412.5 428.1 421.9 428.1C450.7 428.1 466.5 456.5 466.5 489.9L466.5 780.1C466.5 819.1 478.2 842.4 508.5 842.4C525.2 842.4 538.3 833.7 560.9 825.2L845.8 671.5C870 655.2 877.8 646.1 877.8 631.5C877.8 619.8 868.6 607.5 845 593.9L529.1 410C503.8 396.8 482.1 388.6 460.7 387.3Z"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  <symbol id="discord" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.6v14.8c0 .9 1 1.5 1.8 1L20.4 13c.8-.5.8-1.6 0-2L8.8 3.6C8 3.1 7 3.7 7 4.6z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></symbol>
+  <symbol id="skip" viewBox="0 0 24 24"><path d="M5 5.2v13.6c0 .8.9 1.3 1.6.8L16 12.8c.6-.4.6-1.2 0-1.6L6.6 4.4C5.9 3.9 5 4.4 5 5.2z"/><rect x="17.5" y="4.5" width="2.5" height="15" rx="1.2"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.5S3 15.2 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.2-9 11.5-9 11.5z"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div id="light" aria-hidden="true"><i></i><i></i><i></i></div>
+<a class="skip" href="#features">Skip to content</a>
+
+<header id="nav">
+  <a class="brand" href="#top" aria-label="Tune, back to top"><svg><use href="#sign"/></svg>Tune</a>
+  <nav aria-label="Sections"><a href="#features">Features</a><a href="#import">Import</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></nav>
+  <a class="quiet" data-link="repo" href="https://github.com/HappyScripterDev/Tune"><svg><use href="#github"/></svg><span class="wide">GitHub</span><b data-stat="stars" hidden></b></a>
+  <a class="solid small" href="#download">Download</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="beams" aria-hidden="true"><i></i><i></i></div>
+    <h1 class="words">Put your music on stage</h1>
+    <p class="lead rise">Tune is a free desktop player for YouTube Music, SoundCloud links and your own files. Big covers, lyrics that follow the singer, and light that moves with the bass.</p>
+    <div class="actions rise">
+      <div class="split">
+        <a class="solid" data-get="main" href="https://github.com/HappyScripterDev/Tune/releases/latest">Download</a>
+        <button class="solid caret" type="button" aria-expanded="false" aria-controls="files" aria-label="Choose another version"><svg><use href="#down"/></svg></button>
+        <div id="files" class="menu" hidden>
+          <a data-get="exe" href="https://github.com/HappyScripterDev/Tune/releases/latest"><b>Windows</b><span>Installer</span></a>
+          <a data-get="AppImage" href="https://github.com/HappyScripterDev/Tune/releases/latest"><b>Linux</b><span>AppImage, most others</span></a>
+          <a data-get="deb" href="https://github.com/HappyScripterDev/Tune/releases/latest"><b>Linux</b><span>.deb, Ubuntu and Debian</span></a>
+        </div>
+      </div>
+      <a class="quiet" href="https://github.com/HappyScripterDev/Tune"><svg><use href="#github"/></svg>Star on GitHub<b data-stat="stars" hidden></b></a>
+      <a class="quiet" data-discord hidden><svg><use href="#discord"/></svg>Join Discord<b data-stat="members" hidden></b></a>
+    </div>
+    <p class="note rise"><span data-stat="version">For Windows 10 and 11, Ubuntu, Debian and most other distributions</span></p>
+
+    <div class="perspective">
+      <div class="app" id="app" role="group" aria-label="Demo of Tune. Use the arrow keys to browse." tabindex="0">
+        <div class="app-light" aria-hidden="true"><i></i><i></i><div class="beams"><i></i><i></i></div></div>
+        <div class="app-top" aria-hidden="true"><svg><use href="#sign"/></svg><span><b>Home</b><span>Playlists</span><span>Albums</span><span>Files</span></span><em><u></u><u></u><u></u></em></div>
+        <div class="stack"></div>
+        <div class="app-title" aria-live="polite"></div>
+        <div class="dock">
+          <img alt="" src="covers/night-swim.webp" width="64" height="64"><div class="dock-name"></div>
+          <div class="dock-mid">
+            <div><button type="button" data-do="back" aria-label="Previous track"><svg class="flip"><use href="#skip"/></svg></button><button type="button" data-do="toggle" class="round" aria-label="Pause"><svg><use href="#pause"/></svg></button><button type="button" data-do="next" aria-label="Next track"><svg><use href="#skip"/></svg></button></div>
+            <p><time>0:00</time><s><i></i></s><time>0:00</time></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note center">Try it: click a cover or use the arrow keys. The page takes its light from the song, the way the app does. All tracks here are made up.</p>
+  </section>
+
+  <section class="sing" id="features" aria-labelledby="sing-title">
+    <div class="sing-pin">
+      <div class="sing-head"><h2 id="sing-title">Lyrics, word by word</h2><p>Tune scrolls with the song and lights each word as it is sung, when LRCLIB has word timings. Press L and they fill the whole window.</p></div>
+      <div class="sing-lines" aria-label="Sample lyrics"></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2 class="big show">Everything around the song</h2>
+    <div class="grid">
+      <article class="cell c7 show" id="desk">
+        <h3>A sound desk that changes the music</h3>
+        <p>Tempo and pitch move separately, or together like a record. Add ten bands of equalizer and a reverb, then save it as a profile.</p>
+        <div class="chips" role="group" aria-label="Sound profiles"></div>
+        <canvas height="150" aria-hidden="true"></canvas>
+        <div class="dials">
+          <label>Tempo <output></output><input type="range" id="tempo" min="0.5" max="2" step="0.01" value="1"></label>
+          <label>Pitch <output></output><input type="range" id="pitch" min="-12" max="12" step="0.5" value="0"></label>
+          <label>Reverb <output></output><input type="range" id="reverb" min="0" max="100" step="1" value="0"></label>
+        </div>
+        <button type="button" class="solid small" id="loop"><svg><use href="#play"/></svg><span>Play a loop</span></button>
+      </article>
+
+      <article class="cell c5 show" id="fade">
+        <h3>No gap between songs</h3>
+        <p>Pick how one track hands over to the next, from 1 to 12 seconds.</p>
+        <svg class="decks" viewBox="0 0 480 220" role="img" aria-label="Volume of the old and the new track during the change"></svg>
+        <div class="chips" role="group" aria-label="Transition"></div>
+      </article>
+
+      <article class="cell c5 desktop show" id="mini">
+        <div class="screen">
+          <div class="mini" tabindex="0" role="group" aria-label="Mini bar demo, drag it around"><img alt="" src="covers/slow-orbit.webp"><span><b>Slow Orbit</b><small>Nadir Club</small></span><svg><use href="#heart"/></svg><svg class="flip"><use href="#skip"/></svg><svg class="round"><use href="#pause"/></svg><svg><use href="#skip"/></svg><p></p><i></i></div>
+        </div>
+        <h3>Minimise it, keep the controls</h3>
+        <p>A small bar stays on top of your other windows with the current line of the lyrics. Drag it wherever you like, near the top centre it snaps back.</p>
+      </article>
+
+      <article class="cell c7 show" id="tapes">
+        <div class="fan" aria-hidden="true"></div>
+        <div>
+          <h3>New mixtapes every morning</h3>
+          <p>Two for your favourite genres, two for artists you play a lot, one with songs you don’t have yet and one with songs you love. Built on your PC from what you like and listen to.</p>
+          <button type="button" class="quiet" id="tomorrow">Skip to tomorrow</button>
+          <p class="note" id="tape-name" aria-live="polite">Dream pop mixtape</p>
+        </div>
+      </article>
+
+      <article class="cell c8 show" id="import">
+        <div>
+          <h3>Paste a link, keep the playlist</h3>
+          <p>Copy a playlist link from Spotify, SoundCloud or YouTube and press Ctrl+V anywhere in Tune. Playlists check for new songs every six hours.</p>
+          <p class="note">Spotify shows the first 100 songs of a playlist. Tune finds them on YouTube.</p>
+        </div>
+        <div class="paste" aria-hidden="true"><div class="link"><span></span><kbd>Ctrl V</kbd></div><ol></ol></div>
+      </article>
+
+      <article class="cell c4 show" id="recap">
+        <h3>Your year, on 1 December</h3>
+        <p>Minutes, top songs and top artists in five scenes, counted on your PC.</p>
+        <div class="bars" aria-hidden="true"></div>
+      </article>
+    </div>
+
+    <div class="also show">
+      <h3>Also inside</h3>
+      <ul>
+        <li><b>Even loudness.</b> Quiet and loud songs play at the same level.</li>
+        <li><b>Endless play.</b> Matching songs follow after the last track.</li>
+        <li><b>Your own files.</b> mp3, m4a, flac, ogg, opus and wav.</li>
+        <li><b>Sleep timer.</b> 15, 30 or 60 minutes, with a slow fade.</li>
+        <li><b>Cinema mode.</b> Leave the mouse alone and the controls step back.</li>
+        <li><b>Keyboard first.</b> Browse, play, seek and search without the mouse.</li>
+        <li><b>Discord status.</b> Off at first, needs a free Discord app ID of your own.</li>
+        <li><b>Several accounts.</b> One library each, on the same PC.</li>
+        <li><b>One-click updates.</b> New versions install from inside the app.</li>
+        <li><b>English and German.</b> More languages are welcome.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap privacy" id="privacy">
+    <div class="show"><h2 class="big">What leaves your PC</h2>
+      <p>There is no Tune server. Your account, likes, playlists and listening history are files on your computer. The app talks to these services, and only for this:</p></div>
+    <dl class="show">
+      <div><dt>YouTube</dt><dd>Your searches, the songs you play and recommendations. Playback runs in YouTube’s own player.</dd></div>
+      <div><dt>SoundCloud and Spotify</dt><dd>Links you paste, and SoundCloud songs you play.</dd></div>
+      <div><dt>LRCLIB</dt><dd>Title, artist, album and length, to find the lyrics.</dd></div>
+      <div><dt>Apple Music search</dt><dd>Artist names, to learn their genre for mixtapes. Off when mixtapes are off.</dd></div>
+      <div><dt>GitHub</dt><dd>A check for new versions every 15 minutes.</dd></div>
+      <div><dt>Discord</dt><dd>The current song, if you switch the status on.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap live" aria-labelledby="live-title">
+    <h2 class="big show" id="live-title">Built in the open</h2>
+    <p class="show">The code, the bug list and every release are on GitHub. Ideas, translations and fixes are welcome.</p>
+    <div class="numbers show">
+      <a href="https://github.com/HappyScripterDev/Tune/stargazers"><strong data-stat="stars" data-big>–</strong><span>GitHub stars</span></a>
+      <a href="https://github.com/HappyScripterDev/Tune/releases"><strong data-stat="downloads" data-big>–</strong><span>Downloads</span></a>
+      <a data-discord hidden><strong data-stat="members" data-big>–</strong><span>Discord members</span></a>
+      <a href="https://github.com/HappyScripterDev/Tune/issues"><strong data-stat="issues" data-big>–</strong><span>Open issues and pull requests</span></a>
+    </div>
+    <div class="actions left show">
+      <a class="solid" href="https://github.com/HappyScripterDev/Tune"><svg><use href="#github"/></svg>Star on GitHub</a>
+      <a class="quiet" href="https://github.com/HappyScripterDev/Tune/blob/main/CONTRIBUTING.md">How to contribute</a>
+      <a class="quiet" data-discord hidden><svg><use href="#discord"/></svg>Join Discord</a>
+    </div>
+  </section>
+
+  <section class="wrap" id="download">
+    <h2 class="big show">Get Tune</h2>
+    <div class="get show">
+      <div><h3>Windows</h3><p>Windows 10 and 11, 64 bit</p><a class="solid" data-get="exe" href="https://github.com/HappyScripterDev/Tune/releases/latest">Download installer<small></small></a>
+        <p class="note">The installer is not signed. If Windows shows a blue warning, choose “More info” and then “Run anyway”.</p></div>
+      <div><h3>Linux</h3><p>64 bit, X11 or Wayland</p><a class="solid" data-get="AppImage" href="https://github.com/HappyScripterDev/Tune/releases/latest">Download AppImage<small></small></a> <a class="quiet" data-get="deb" href="https://github.com/HappyScripterDev/Tune/releases/latest">.deb package<small></small></a>
+        <p class="note">On Ubuntu and Debian, take the .deb. Everywhere else, make the AppImage executable first: <code>chmod +x Tune-*.AppImage</code></p></div>
+    </div>
+  </section>
+
+  <section class="wrap faq" id="faq">
+    <h2 class="big show">Questions</h2>
+    <div class="show">
+      <details><summary>Does Tune cost anything?</summary><p>No. There is no paid version and no subscription.</p></details>
+      <details><summary>Do I need YouTube Premium or a Spotify account?</summary><p>No. Search and playback work without signing in anywhere. Without Premium, YouTube may show ads in its player. Tune does not block them.</p></details>
+      <details><summary>Does YouTube allow this?</summary><p>YouTube’s terms do not allow players that run in the background, so you use Tune at your own risk. It plays through the official YouTube player, downloads nothing and bypasses no copy protection. YouTube can change or block playback at any time.</p></details>
+      <details><summary>Can I download songs?</summary><p>No, and that will not change. For music you own, add a folder with your files.</p></details>
+      <details><summary>Why is there an account if nothing is online?</summary><p>It keeps the libraries of several people on one PC apart. Name, email and password never leave your computer, and only a hash of the password is saved. Nobody can reset it for you, so remember it.</p></details>
+      <details><summary>How do I move to another PC?</summary><p>Save your playlists as a file under Settings, Library, and load that file on the other PC. Files from your own music folders are not included.</p></details>
+      <details><summary>What is different on Linux?</summary><p>Linux is new in version 1.5. Every build is started on Ubuntu before release, but it has seen few real desktops yet, so please report what breaks. Autostart is missing for now. On Wayland the desktop decides where the mini bar may sit, so Tune runs through XWayland when you start it from the menu.</p></details>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="beams aim" aria-hidden="true"><i></i><i></i></div>
+    <svg class="mark" aria-hidden="true"><use href="#sign"/></svg>
+    <h2>Lights down, music on</h2>
+    <a class="solid" data-get="main" href="https://github.com/HappyScripterDev/Tune/releases/latest">Download</a>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div><a class="brand" href="#top"><svg><use href="#sign"/></svg>Tune</a><p>Made by HappyScripterDev. Not affiliated with YouTube, Spotify, SoundCloud, Apple or Discord.</p>
+    <button type="button" class="quiet" id="motion" aria-pressed="false">Animations</button></div>
+  <nav aria-label="Product"><b>Product</b><a href="#features">Features</a><a href="#download">Download</a><a href="https://github.com/HappyScripterDev/Tune/releases">Releases</a></nav>
+  <nav aria-label="Help"><b>Help</b><a href="#faq">Questions</a><a href="https://github.com/HappyScripterDev/Tune/tree/main/docs">Docs</a><a href="https://github.com/HappyScripterDev/Tune/issues/new/choose">Report a problem</a></nav>
+  <nav aria-label="Community"><b>Community</b><a href="https://github.com/HappyScripterDev/Tune">GitHub</a><a data-discord hidden>Discord</a><a href="https://github.com/HappyScripterDev/Tune/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/HappyScripterDev/Tune/blob/main/docs/PRIVACY.md">Privacy</a></nav>
+</footer>
+<div id="ask" hidden><span>Your system asks for less motion, so animations are off.</span><button type="button" class="solid small">Turn them on</button><button type="button" class="quiet" aria-label="Keep them off">Keep off</button></div>
+</body>
+</html>
