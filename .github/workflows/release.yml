@@ -8,6 +8,9 @@ on:
 permissions:
   contents: write
 concurrency: release
+# Auf Windows waere sonst PowerShell der Standard, dort ist $VERSION leer
+defaults:
+  run: { shell: bash }
 jobs:
   release:
     runs-on: windows-latest
@@ -21,7 +24,6 @@ jobs:
       - run: npm test
       # Ist die Version aus package.json schon veroeffentlicht, zaehlt der Ablauf selbst weiter
       - name: Version bestimmen
-        shell: bash
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           last=$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName // "v0.0.0"')
@@ -29,6 +31,5 @@ jobs:
       - run: npm version "$VERSION" --no-git-tag-version --allow-same-version
       - run: npm run installer -- --publish never
       # gh legt erst einen Entwurf an und veroeffentlicht ihn, wenn alle Dateien oben sind
-      - shell: bash
-        env: { GH_TOKEN: '${{ github.token }}' }
+      - env: { GH_TOKEN: '${{ github.token }}' }
         run: gh release create "v$VERSION" "dist/Tune-Setup-$VERSION.exe" "dist/Tune-Setup-$VERSION.exe.blockmap" dist/latest.yml --target "$GITHUB_SHA" --title "Tune $VERSION" --generate-notes --latest
