@@ -14,7 +14,7 @@ jobs:
     outputs:
       version: ${{ steps.next.outputs.VERSION }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # If the version in package.json is already out, the workflow counts one up by itself
       - id: next
         env: { GH_TOKEN: '${{ github.token }}' }
