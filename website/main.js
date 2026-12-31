@@ -2,7 +2,7 @@
   // ---- Settings of this page ----
   const REPO = 'HappyScripterDev/Tune'
   /** Invite code of the Discord server, the part after discord.gg/. Empty hides everything about Discord. */
-  const DISCORD = ''
+  const DISCORD = 'mab6MHdvGv'
 
   const SONGS = [
     ['Night Swim', 'The Paper Moths', 152, '#0f7f8c'], ['Paper Lanterns', 'Odd Harbour', 161, '#c2471d'], ['Slow Orbit', 'Nadir Club', 170, '#6a3fc4'],

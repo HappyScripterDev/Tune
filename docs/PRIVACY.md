@@ -24,4 +24,4 @@ Tune stores a salted scrypt hash, never the password. The account separates peop
 
 ## The website
 
-The website sets no cookies. Your browser asks GitHub for the star and download numbers, and Discord for the member count once a Discord server is linked. The hosting is GitHub Pages.
+The website sets no cookies. Your browser asks GitHub for the star and download numbers, and Discord for the member count of the server. The hosting is GitHub Pages.

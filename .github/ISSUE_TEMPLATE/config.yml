@@ -3,6 +3,9 @@ contact_links:
   - name: FAQ
     url: https://github.com/HappyScripterDev/Tune/blob/main/docs/FAQ.md
     about: The answer may already be here
+  - name: Question or help
+    url: https://discord.gg/mab6MHdvGv
+    about: Ask in the help channel on Discord
   - name: Security problem
     url: https://github.com/HappyScripterDev/Tune/security
     about: Please report it privately

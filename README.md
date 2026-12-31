@@ -16,6 +16,7 @@ A desktop music player that puts your songs on a stage: big covers, lyrics that 
 [**Download**](https://github.com/HappyScripterDev/Tune/releases/latest) &nbsp;|&nbsp;
 [**Features**](docs/FEATURES.md) &nbsp;|&nbsp;
 [**FAQ**](docs/FAQ.md) &nbsp;|&nbsp;
+[**Discord**](https://discord.gg/mab6MHdvGv) &nbsp;|&nbsp;
 [**Contribute**](CONTRIBUTING.md)
 
 <img src=".github/assets/tune.webp" width="880" alt="Browsing mixtapes in Tune, opening one and reading the lyrics while it plays">
