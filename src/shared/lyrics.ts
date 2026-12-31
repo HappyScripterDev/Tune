@@ -11,14 +11,14 @@ export function parseLrc(lrc: string): LyricLine[] {
     const text = raw.replace(STAMP, '').replace(/<\d+:\d+(?:\.\d+)?>/g, '').trim()
     for (const [, min, sec, frac] of stamps) {
       const start = Number(min) * 60 + Number(sec) + (frac ? Number(`0.${frac}`) : 0)
-      // LRC: positiver Versatz zeigt den Text frueher
+      // LRC: a positive offset shows the text earlier
       lines.push({ text, start: Math.max(0, start - offset) })
     }
   }
   return lines.sort((a, b) => a.start - b.start)
 }
 
-/** Format `lyricsfile` von LRCLIB, bereits aus YAML gelesen. */
+/** LRCLIB's `lyricsfile` format, already parsed from YAML. */
 export function parseLyricsfile(data: unknown): LyricLine[] {
   const lines = (data as { lines?: unknown } | null)?.lines
   if (!Array.isArray(lines)) return []
@@ -33,14 +33,14 @@ export function parseLyricsfile(data: unknown): LyricLine[] {
             return at === undefined ? [] : [{ text: String(w?.text ?? ''), start: at }]
           })
         : []
-      // Nur echte, vollstaendige Wortzeiten zaehlen
+      // Only real, complete word timings count
       const complete = words.length > 0 && words.length === line.words.length
       return [{ text: line.text.trim(), start, end: ms(line.end_ms), ...(complete ? { words } : {}) }]
     })
     .sort((a, b) => a.start - b.start)
 }
 
-/** Index des letzten Eintrags, der schon begonnen hat, sonst -1. */
+/** Index of the last entry that has started, otherwise -1. */
 export function activeIndex(entries: readonly { start: number }[], time: number): number {
   let low = 0
   let high = entries.length

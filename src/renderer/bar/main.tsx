@@ -14,7 +14,7 @@ const words = {
   de: { open: 'Tune öffnen, ziehen verschiebt die Leiste', like: 'Gefällt mir', unlike: 'Gefällt mir nicht mehr', previous: 'Vorheriger Titel', next: 'Nächster Titel', play: 'Abspielen', pause: 'Pause' },
   en: { open: 'Open Tune, drag to move the bar', like: 'Like', unlike: 'Unlike', previous: 'Previous track', next: 'Next track', play: 'Play', pause: 'Pause' },
 }
-/** Ab so viel Weg ist es ein Ziehen und kein Klick */
+/** From this distance on it is a drag, not a click */
 const SLOP = 4
 
 function useDrag() {
@@ -39,7 +39,7 @@ function useDrag() {
     },
     onPointerUp: drop,
     onPointerCancel: drop,
-    // Nach dem Ziehen zaehlt das Loslassen nicht als Klick
+    // After a drag, letting go does not count as a click
     onClickCapture: (e: React.MouseEvent) => {
       if (from.current?.moving) e.stopPropagation()
       from.current = undefined
@@ -47,7 +47,7 @@ function useDrag() {
   }
 }
 
-/** Die Leiste rechnet die Zeit selbst weiter, das Hauptfenster ist gerade minimiert und laeuft langsam. */
+/** The bar keeps time by itself, the main window is minimised and runs slowly. */
 function useLine(lines: LyricLine[] | null, state: BarState | undefined): number {
   const [line, setLine] = useState(-1)
   const at = useRef({ time: 0, now: 0 })

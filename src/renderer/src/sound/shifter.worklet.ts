@@ -16,13 +16,13 @@ registerProcessor('shifter', class extends AudioWorkletProcessor {
     const pitch = parameters.pitch![0]!
     this.shifter.ratio = 2 ** (pitch / 12)
     if (Math.abs(pitch) > 0.01) this.shifter.process(input, output)
-    // Ohne Verschiebung unveraendert durchreichen
+    // Without a shift, pass through unchanged
     else output.forEach((channel, c) => channel.set(input[c] ?? input[0] ?? new Float32Array(channel.length)))
     return true
   }
 })
 
-/** Schickt alle 0,4 Sekunden die mittlere Leistung aller Kanaele */
+/** Sends the average power of all channels every 0.4 seconds */
 registerProcessor('meter', class extends AudioWorkletProcessor {
   private sum = 0
   private frames = 0

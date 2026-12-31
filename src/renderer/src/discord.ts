@@ -7,7 +7,7 @@ import { rateOf, usePlayer } from './state/player'
 
 export const useDiscord = create<{ state: DiscordState }>()(() => ({ state: 'off' }))
 
-/** Zeigt den laufenden Titel bei Discord, solange er spielt. Ausgeschaltet geht nichts hinaus. */
+/** Shows the current track on Discord while it plays. Switched off, nothing leaves the PC. */
 export function initDiscord(): void {
   let sent = ''
   let start = 0
@@ -17,7 +17,7 @@ export function initDiscord(): void {
     timer = undefined
     const { discord, discordId } = useLibrary.getState().settings
     const { queue, state, time, duration, at } = usePlayer.getState()
-    // Zwischen zwei Titeln soll der Status nicht flackern
+    // The status should not flicker between two tracks
     if (state === 'loading') return
     const track = current(queue)?.track
     const id = discord ? discordId : ''
@@ -25,7 +25,7 @@ export function initDiscord(): void {
     if (id && track && state === 'playing') {
       const rate = rateOf(track)
       const began = Date.now() - (performance.now() - at) - (time / rate) * 1000
-      // Kleine Schwankungen sind kein Sprung im Titel
+      // Small wobbles are not a seek
       if (Math.abs(began - start) > 3000) start = began
       presence = { title: track.title, artist: names(track), start, end: duration > 0 ? start + (duration / rate) * 1000 : 0, ...(track.album ? { album: track.album.name } : {}), ...(track.cover ? { cover: track.cover } : {}) }
     }
@@ -35,11 +35,11 @@ export function initDiscord(): void {
     const r = await window.kulisse.discord.show(id, presence)
     const next = r.ok ? r.value : 'not-running'
     useDiscord.setState({ state: next })
-    // Laeuft Discord noch nicht, versucht es Tune in einer halben Minute wieder
+    // If Discord is not running yet, Tune tries again in half a minute
     clearTimeout(again)
     if (next === 'not-running') again = setTimeout(() => { sent = ''; plan() }, 30000)
   }
-  // Schnelles Weiterschalten soll Discord nicht fluten
+  // Fast skipping should not flood Discord
   const plan = (): void => void (timer ??= setTimeout(() => void send(), 1000))
   plan()
   usePlayer.subscribe(plan)

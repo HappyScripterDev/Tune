@@ -20,25 +20,25 @@ test.each(['', 'hallo welt', 'https://example.com/playlist?list=PLFgquLnL59al', 
 
 const t = (title: string, artist: string, duration: number): Track => ({ id: title + duration, source: 'youtube', ref: 'x', title, artists: [{ name: artist }], duration })
 const want = t('Snooze', 'SZA', 202)
-test('Zuordnung meidet Remix, Live und falsche Laenge', () => {
+test('matching avoids remix, live and wrong length', () => {
   expect(bestMatch(want, [t('Snooze (Live)', 'SZA', 202), t('Snooze (Remix)', 'SZA', 200), t('Snooze', 'SZA', 201)])?.duration).toBe(201)
   expect(bestMatch(want, [t('Snooze', 'SZA', 3600), t('Snooze', 'SZA', 203)])?.duration).toBe(203)
   expect(bestMatch(want, [t('Snooze', 'Karaoke Stars', 202)])).toBeUndefined()
   expect(bestMatch(want, [])).toBeUndefined()
 })
-test('Zuordnung versteht feat., Akzente und gesuchte Remixe', () => {
+test('matching understands feat., accents and wanted remixes', () => {
   expect(similarity(t('Déjà Vu (feat. X)', 'Beyoncé', 240), t('Deja Vu', 'Beyonce', 241))).toBeGreaterThan(0.9)
   expect(bestMatch(t('Song - Remix', 'A', 100), [t('Song', 'A', 100), t('Song (Remix)', 'A', 101)])?.title).toBe('Song (Remix)')
   expect(bestMatch(t('アイドル', 'YOASOBI', 213), [t('アイドル', 'YOASOBI', 214)])).toBeDefined()
 })
 
-test('„with“ im Titel ist kein Gastkuenstler', () => {
+test('"with" in a title is not a guest artist', () => {
   const song = (ref: string, title: string) => ({ id: `youtube:${ref}`, source: 'youtube' as const, ref, title, artists: [{ name: 'Sam Smith' }], duration: 172 })
   expect(bestMatch(song('w', 'Stay With Me'), [song('a', 'Stay'), song('b', 'Stay With Me')])?.ref).toBe('b')
   expect(bestMatch(song('w', 'Stay (with Justin Bieber)'), [song('a', 'Stay')])?.ref).toBe('a')
 })
 
-test('Kanal und Kuenstler gelten als bekannte Seite, fremde Seiten nicht', () => {
+test('channel and artist count as known sites, foreign sites do not', () => {
   expect(['https://open.spotify.com/artist/x', 'youtube.com/@band'].map(isMusicHost)).toEqual([true, true])
   expect(['https://example.com/?u=youtube.com/', 'https://notyoutube.com/x'].map(isMusicHost)).toEqual([false, false])
 })

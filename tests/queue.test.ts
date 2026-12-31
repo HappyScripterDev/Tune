@@ -9,23 +9,23 @@ const now = (q: typeof abc | null) => q && current(q)?.track.ref
 let seed = 1
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
 
-test('weiter und Ende der Schlange', () => {
+test('next and the end of the queue', () => {
   expect(now(next(abc, 'auto'))).toBe('b')
   const end = { ...abc, index: 2 }
   expect(next(end, 'auto')).toBeNull()
   expect(now(next({ ...end, repeat: 'all' }, 'auto'))).toBe('a')
 })
-test('Einen wiederholen gilt nur, wenn der Titel zu Ende laeuft', () => {
+test('repeat one only applies when the track ends', () => {
   const one = { ...abc, repeat: 'one' as const }
   expect(now(next(one, 'auto'))).toBe('a')
   expect(now(next(one, 'skip'))).toBe('b')
 })
-test('zurueck', () => {
+test('previous', () => {
   expect(now(previous({ ...abc, index: 2 }))).toBe('b')
   expect(now(previous(abc))).toBe('a')
   expect(now(previous({ ...abc, repeat: 'all' }))).toBe('c')
 })
-test('Mischen behaelt den laufenden Titel und laesst sich zuruecknehmen', () => {
+test('shuffle keeps the current track and can be undone', () => {
   const playing = { ...abc, index: 1 }
   const mixed = setShuffle(playing, true, random)
   expect(now(mixed)).toBe('b')
@@ -34,12 +34,12 @@ test('Mischen behaelt den laufenden Titel und laesst sich zuruecknehmen', () => 
   expect(names(back)).toBe('abc')
   expect(now(back)).toBe(now(next(mixed, 'skip')))
 })
-test('im Mischmodus startet der angeklickte Titel', () => {
+test('in shuffle mode the clicked track starts', () => {
   const q = start({ ...emptyQueue, shuffle: true }, [t('a'), t('b'), t('c'), t('d')], 2, random)
   expect(now(q)).toBe('c')
   expect(names(setShuffle(q, false))).toBe('abcd')
 })
-test('entfernen vor, auf und nach dem laufenden Titel', () => {
+test('remove before, at and after the current track', () => {
   const q = { ...abc, index: 1 }
   expect(now(remove(q, q.items[0]!.key))).toBe('b')
   expect(now(remove(q, q.items[1]!.key))).toBe('c')
@@ -47,14 +47,14 @@ test('entfernen vor, auf und nach dem laufenden Titel', () => {
   const last = { ...abc, index: 2 }
   expect(now(remove(last, last.items[2]!.key))).toBe('b')
 })
-test('hinzufuegen, auch doppelt und in eine leere Schlange', () => {
+test('add, also twice and to an empty queue', () => {
   expect(names(add(abc, [t('x')], 'next'))).toBe('axbc')
   const twice = add(abc, [t('a')], 'end')
   expect(new Set(twice.items.map((i) => i.key)).size).toBe(4)
   expect(now(add(emptyQueue, [t('x')], 'end'))).toBe('x')
   expect(names(setShuffle(add(setShuffle(abc, true, random), [t('x')], 'next'), false))).toBe('axbc')
 })
-test('leere Schlange', () => {
+test('empty queue', () => {
   expect(next(emptyQueue, 'skip')).toBeNull()
   expect(previous(emptyQueue)).toBeNull()
   expect(current(start(emptyQueue, [], 0))).toBeUndefined()

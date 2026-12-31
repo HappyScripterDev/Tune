@@ -2,8 +2,8 @@ import type { Track } from '@shared/types'
 
 interface Page { tracks: Track[]; next?: () => Promise<Page> }
 
-/** Sammelt alle Seiten einer Playlist. YouTube schickt manchmal dieselbe Seite noch einmal, im schlimmsten Fall endlos.
- *  shortcut: nach drei Wiederholungen bleibt es ohne Hinweis bei den gefundenen Titeln. */
+/** Collects all pages of a playlist. YouTube sometimes sends the same page again, at worst forever.
+ *  shortcut: after three repeats it settles for the tracks found so far, without a notice. */
 export async function allTracks(first: Page, max: number): Promise<Track[]> {
   const tracks: Track[] = []
   const seen = new Set<string>()

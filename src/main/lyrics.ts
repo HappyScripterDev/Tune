@@ -19,12 +19,12 @@ export function pickLyrics(track: Pick<Track, 'title' | 'artists' | 'duration'>,
       const lines = parseLyricsfile(parse(word.lyricsfile!))
       if (lines.length > 0) return { kind: 'synced', lines, wordSync: lines.some((l) => l.words) }
     } catch {
-      // Datei unlesbar: weiter mit Zeilenzeiten
+      // File unreadable: carry on with line timings
     }
   }
   const synced = fits.find((e) => e.syncedLyrics)
   if (synced) return { kind: 'synced', lines: parseLrc(synced.syncedLyrics!), wordSync: false }
-  // Ohne Zeitmarken darf die Laenge abweichen
+  // Without timestamps the length may differ
   const plain = fits.find((e) => e.plainLyrics) ?? entries.find((e) => e.plainLyrics && similarity(track, { title: e.trackName, artists: [{ name: e.artistName }], duration: track.duration }) > 0.8)
   if (plain) return { kind: 'plain', text: plain.plainLyrics! }
   return fits.some((e) => e.instrumental) ? { kind: 'instrumental' } : { kind: 'none' }

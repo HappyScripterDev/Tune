@@ -9,7 +9,7 @@ Log.setLevel(Log.Level.NONE)
 
 const HOUR = 3_600_000
 const PAUSE = 600_000
-/** Mehr erlaubt YouTube in einer Playlist nicht */
+/** YouTube allows no more in one playlist */
 const MAX_TRACKS = 5000
 
 let pausedUntil = 0
@@ -20,7 +20,7 @@ const release = (): void => {
 let running = 0
 const waiting: (() => void)[] = []
 
-/** Hoechstens zwei Anfragen zugleich. Bremst Google, ruht die Quelle zehn Minuten. */
+/** Two requests at a time at most. If Google throttles, the source rests for ten minutes. */
 const politeFetch: typeof fetch = async (input, init) => {
   if (Date.now() < pausedUntil) throw new AppError('throttled')
   if (running >= 2) await new Promise<void>((go) => waiting.push(go))
@@ -45,8 +45,8 @@ const politeFetch: typeof fetch = async (input, init) => {
 
 let client: Promise<Innertube> | undefined
 const innertube = (): Promise<Innertube> => {
-  // Ohne Player-Skript: Tune liest nur den Katalog und entschluesselt nichts.
-  // Keine selbst erzeugte Sitzung: damit wiederholt YouTube bei langen Playlists endlos die erste Seite.
+  // No player script: Tune only reads the catalogue and decrypts nothing.
+  // No self-made session: with one, YouTube repeats the first page of long playlists forever.
   client ??= Innertube.create({ retrieve_player: false, fetch: politeFetch }).catch((error) => {
     client = undefined
     throw error
@@ -65,8 +65,8 @@ const cached = <T>(key: string, load: () => Promise<T>): Promise<T> => {
   return value
 }
 
-// Die Antworten von YouTube wechseln oft die Form. Darum wird hier jedes Feld einzeln und vorsichtig gelesen.
-// biome-ignore lint: bewusst any
+// YouTube's answers change shape often. That is why every field is read one by one and carefully.
+// biome-ignore lint: any on purpose
 type Any = any
 const text = (v: Any): string => raw(v).replace(/^N\/A$/, '')
 const raw = (v: Any): string => (typeof v === 'string' ? v : (v?.text ?? (typeof v?.toString === 'function' && v.toString() !== '[object Object]' ? v.toString() : '')))
@@ -149,7 +149,7 @@ export const youtube: MusicSource = {
     cached(`collection:${id}`, async () => {
       const ref = id.slice(3)
       const found = await (ref.startsWith('MPRE') ? album(ref) : ref.startsWith('UC') ? artist(ref) : playlist(ref.replace(/^VL/, '')))
-      // Die Kennung von der Startseite behalten, sonst erkennt die Sammlung die Playlist nicht wieder
+      // Keep the ID from the home page, otherwise the library does not recognise the playlist
       return { ...found, id }
     }),
   home: () =>

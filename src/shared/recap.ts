@@ -1,8 +1,8 @@
 import type { Heard, Track, YearStats } from './types'
 
-/** Ein Rueckblick reicht vom 1. Dezember bis zum 30. November, damit er am 1. Dezember fertig ist und kein Tag fehlt. */
+/** A recap runs from 1 December to 30 November, so it is ready on 1 December and no day is missing. */
 export const recapYear = (now: Date): number => now.getFullYear() + (now.getMonth() === 11 ? 1 : 0)
-/** Im Dezember und Januar liegt der Rueckblick auf der Startseite */
+/** In December and January the recap is on the home stage */
 export const recapDue = (now: Date): number | null => (now.getMonth() === 11 ? now.getFullYear() : now.getMonth() === 0 ? now.getFullYear() - 1 : null)
 
 export function addListening(stats: YearStats[], track: Track, seconds: number, plays: number, now: Date): YearStats[] {

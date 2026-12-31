@@ -7,19 +7,19 @@ interface Actions {
   init(library: Library): void
   toggleLike(track: Track): void
   toggleCollection(collection: Collection): boolean
-  /** `link`: Quelle, aus der neue Titel nachkommen */
+  /** `link`: source new tracks come from */
   createPlaylist(title: string, tracks?: Track[], link?: string): string
   editPlaylist(id: string, change: (p: OwnPlaylist) => OwnPlaylist): void
   removePlaylist(id: string): void
   heard(track: Track): void
   listened(track: Track, seconds: number, plays: number): void
   learnLevel(id: string, lufs: number): void
-  /** Ein vorhandener Name wird ueberschrieben */
+  /** An existing name is overwritten */
   saveProfile(name: string, sound: Sound): void
   removeProfile(id: string): void
-  /** Ergaenzt nur, was fehlt, und sagt, wie viele Playlists neu sind */
+  /** Only adds what is missing and says how many playlists are new */
   addBackup(backup: Backup): number
-  /** Ergaenzt einen Titel ueberall, zum Beispiel um den gefundenen YouTube-Song */
+  /** Completes a track everywhere, for example with the YouTube song that was found */
   patchTrack(id: string, patch: Partial<Track>): void
   set(patch: Partial<Settings>): void
 }
@@ -66,10 +66,10 @@ export const useLibrary = create<Library & Actions>()((set, get) => ({
 
 const data = ({ likes, playlists, albums, history, profiles, stats, levels, genres, mixes, settings }: Library): Library => ({ version: 1, likes, playlists, albums, history, profiles, stats, levels, genres, mixes, settings })
 
-/** Laeuft vor dem Schliessen, bevor die Bibliothek ein letztes Mal gespeichert wird */
+/** Runs before closing, before the library is saved one last time */
 export const beforeClose: (() => Promise<void> | void)[] = []
 
-/** `onFail` sagt Bescheid, wenn sich nichts speichern laesst. Danach wird es weiter versucht. */
+/** `onFail` speaks up when nothing can be saved. After that it keeps trying. */
 export async function initLibrary(onFail: () => void): Promise<void> {
   const { load, save, onFlush } = window.kulisse.library
   useLibrary.getState().init(await load())

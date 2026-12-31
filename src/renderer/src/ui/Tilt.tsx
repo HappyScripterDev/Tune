@@ -2,7 +2,7 @@ import { motion, useSpring } from 'framer-motion'
 import { type ReactNode, useEffect } from 'react'
 import { useReduce } from '../hooks'
 
-/** Das Cover neigt sich zur Maus, als stuende es im Raum. Der Lichtschein wandert gegen die Neigung. */
+/** The cover leans towards the mouse as if it stood in the room. The shine moves against the tilt. */
 export function Tilt({ children, on = true }: { children: ReactNode; on?: boolean }) {
   const reduce = useReduce()
   const active = on && !reduce

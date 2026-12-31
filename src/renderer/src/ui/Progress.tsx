@@ -3,7 +3,7 @@ import { clock } from '../format'
 import { useT } from '../i18n'
 import { usePlayer } from '../state/player'
 
-/** Leiste mit Zeiten. Beim Ziehen springt die Musik erst beim Loslassen. */
+/** Bar with times. While dragging, the music only jumps when you let go. */
 export function Progress({ className = '', rest = false }: { className?: string; rest?: boolean }) {
   const t = useT()
   const time = usePlayer((s) => Math.floor(s.time * 4) / 4)

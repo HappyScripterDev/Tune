@@ -9,7 +9,7 @@ const TYPES: Record<string, string> = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4
 
 interface Entry { path: string; mtime: number; track: Track }
 
-/** Ein gesperrter Unterordner darf nicht den ganzen Musikordner leeren. */
+/** One locked subfolder must not empty the whole music folder. */
 async function walk(folder: string, paths: Set<string>): Promise<void> {
   const found = await readdir(folder, { withFileTypes: true }).catch(() => [])
   for (const f of found) {
@@ -34,7 +34,7 @@ export class LocalFiles {
         if (track && typeof e.path === 'string') this.entries.set(track.ref, { path: e.path, mtime: Number(e.mtime), track })
       }
     } catch {
-      // Noch nichts eingelesen
+      // Nothing scanned yet
     }
   }
 
@@ -62,7 +62,7 @@ export class LocalFiles {
     const mtime = (await stat(path)).mtimeMs
     const known = this.entries.get(ref)
     if (known?.mtime === mtime) return known.track
-    // Unlesbare Tags sind kein Grund, die Datei zu verstecken
+    // Unreadable tags are no reason to hide the file
     const meta = await parseFile(path, { duration: true }).catch(() => null)
     const names = meta?.common.artists ?? (meta?.common.artist ? [meta.common.artist] : [])
     const track: Track = {

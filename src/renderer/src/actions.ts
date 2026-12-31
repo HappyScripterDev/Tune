@@ -40,7 +40,7 @@ export async function openBackup(): Promise<void> {
   if (r.value) useUi.getState().say(texts().backupLoaded(useLibrary.getState().addBackup(r.value)))
 }
 
-/** Was man mit einer eigenen Playlist tun kann, im Stapel und in der Liste gleich */
+/** What you can do with your own playlist, the same on the stage and in the list */
 export function ownMenu(id: string, title: string): MenuItem[] {
   const t = texts()
   const { playlists, editPlaylist } = useLibrary.getState()
@@ -59,7 +59,7 @@ export const mixTitle = (mix: Mix): string => {
   const t = texts()
   return mix.kind === 'genre' ? t.mixGenre(t.genres[mix.name] ?? mix.name) : mix.kind === 'artist' ? t.mixArtist(mix.name) : mix.kind === 'discover' ? t.mixDiscover : t.mixFavourites
 }
-/** Ein Mixtape wechselt jeden Tag. Als Playlist gespeichert bleibt es. */
+/** A mixtape changes every day. Saved as a playlist it stays. */
 export function mixMenu(mix: Mix): MenuItem[] {
   const t = texts()
   const { say } = useUi.getState()
@@ -122,7 +122,7 @@ export async function addFolder(): Promise<void> {
   }
 }
 
-/** Ein kopierter Musiklink oeffnet ueberall in der App den Import. */
+/** A copied music link opens the import anywhere in the app. */
 export function pasteLink(event: ClipboardEvent): void {
   if (event.target instanceof HTMLInputElement) return
   const url = event.clipboardData?.getData('text') ?? ''

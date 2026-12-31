@@ -22,13 +22,13 @@ interface Ui {
   toast: { id: number; text: string } | null
   menu: Menu | null
   dialog: Dialog | null
-  /** Gemerkte Auswahl je Ansicht, damit Zurueck an derselben Stelle landet */
+  /** Remembered selection per view, so going back lands in the same place */
   selected: Record<string, number>
   hoverCover: string | undefined
   fullscreen: boolean
   visible: boolean
   maximized: boolean
-  /** Klang-Pult offen */
+  /** Sound panel open */
   sound: boolean
   go(route: Route): void
   back(): void
@@ -46,7 +46,7 @@ export const useUi = create<Ui>()((set, get) => ({
   go: (route) => set((s) => {
     const top = s.routes.at(-1)
     if (same(top, route)) return s
-    // Lyrics umschalten oder ein neuer Link ist kein neuer Schritt zurueck
+    // Switching lyrics or a new link is not a new step back
     const base = top?.view === route.view && (route.view === 'now' || route.view === 'import') ? s.routes.slice(0, -1) : s.routes
     return { routes: [...base, route].slice(-30), menu: null }
   }),
@@ -61,7 +61,7 @@ export const useUi = create<Ui>()((set, get) => ({
   set: (patch) => set(patch),
 }))
 
-/** Die sichtbare Ansicht meldet hier an, was Pfeile und Enter tun. */
+/** The visible view registers here what arrows and Enter do. */
 export interface Nav { move(by: number): void; open(): void; key?(event: KeyboardEvent): boolean }
 export const isMenuKey = (e: KeyboardEvent): boolean => e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')
 export const nav: { current: Nav | undefined } = { current: undefined }

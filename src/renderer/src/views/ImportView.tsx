@@ -22,7 +22,7 @@ export function ImportView({ url = '' }: { url?: string }) {
     setBusy(true)
     setProblem('')
     const r = await window.kulisse.importLink(value.trim())
-    // Das Ergebnis zaehlt auch, wenn man inzwischen woanders ist
+    // The result counts even if you went somewhere else meanwhile
     if (live.current) setBusy(false)
     if (!r.ok) return live.current ? setProblem(errorText(r.code)) : useUi.getState().say(errorText(r.code))
     const living = isLiving(value, r.value.tracks)

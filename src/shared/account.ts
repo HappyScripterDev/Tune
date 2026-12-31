@@ -1,12 +1,12 @@
 import type { ErrorCode } from './types'
 
-/** Was die Oberflaeche ueber das Konto wissen darf. Passwort und Hash bleiben im Hauptprozess. */
+/** What the interface may know about the account. Password and hash stay in the main process. */
 export interface Account { name: string; email: string }
 export interface AccountState {
   user: Account | null
-  /** Auf diesem PC gibt es schon ein Konto */
+  /** There already is an account on this PC */
   known: boolean
-  /** Das erste Konto uebernimmt vorhandene Likes und Playlists */
+  /** The first account takes over existing likes and playlists */
   keeps: boolean
   language: 'de' | 'en'
 }
@@ -23,7 +23,7 @@ export const cleanName = (v: unknown): string | null => {
   return name.length >= NAME.min && name.length <= NAME.max ? name : null
 }
 
-/** Dieselbe Pruefung in Oberflaeche und Hauptprozess */
+/** The same check in the interface and the main process */
 export const accountProblem = (email: unknown, password: unknown, name: unknown): ErrorCode | null =>
   !cleanName(name) ? 'bad-name' : !cleanEmail(email) ? 'bad-email'
   : typeof password !== 'string' || password.length < PASSWORD.min || password.length > PASSWORD.max ? 'bad-password' : null

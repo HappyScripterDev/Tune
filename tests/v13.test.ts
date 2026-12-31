@@ -10,7 +10,7 @@ import { Discord } from '../src/main/discord'
 
 const t = (n: string, artist = 'A'): Track => ({ id: `youtube:${n.padEnd(11, '_')}`, source: 'youtube', ref: n.padEnd(11, '_'), title: n, artists: [{ name: artist }], duration: 100 })
 
-test('Sitzung: Mischen laesst sich auch nach dem Neustart zuruecknehmen', () => {
+test('session: shuffle can be undone after a restart too', () => {
   const mixed = setShuffle(start(emptyQueue, ['a', 'b', 'c', 'd'].map((n) => t(n)), 2), true)
   const back = unpack(cleanSession(JSON.parse(JSON.stringify(pack(mixed, 42))))!)
   expect(current(back)?.track.title).toBe('c')
@@ -22,7 +22,7 @@ test('Sitzung: Mischen laesst sich auch nach dem Neustart zuruecknehmen', () => 
   expect(cleanSession({ tracks: [t('a')], index: 7 })?.index).toBe(0)
 })
 
-test('Rueckblick: 1. Dezember beginnt ein neues Jahr, Dezember und Januar zeigen das alte', () => {
+test('recap: a new year starts on 1 December, December and January show the old one', () => {
   expect(recapYear(new Date(2027, 10, 30, 23, 59))).toBe(2027)
   expect(recapYear(new Date(2027, 11, 1))).toBe(2028)
   expect(recapDue(new Date(2027, 10, 30))).toBeNull()
@@ -42,7 +42,7 @@ test('Rueckblick: 1. Dezember beginnt ein neues Jahr, Dezember und Januar zeigen
   expect(stats.map((s) => s.year)).toEqual([2027, 2028])
 })
 
-test('Lautheit: laute Titel werden leiser, Pausen zaehlen nicht, ein leises Intro reisst nichts hoch', () => {
+test('loudness: loud tracks get quieter, pauses do not count, a quiet intro pulls nothing up', () => {
   const power = (lufs: number) => 10 ** ((lufs + 0.691) / 10)
   const loud = new Loudness()
   for (let i = 0; i < 200; i++) loud.add(power(i % 4 ? -8 : -80))
@@ -54,7 +54,7 @@ test('Lautheit: laute Titel werden leiser, Pausen zaehlen nicht, ein leises Intr
   expect(levelFor(-50)).toBeCloseTo(2, 1)
 })
 
-test('Alte Bibliotheken bekommen Startprofile, geloeschte kommen nicht wieder', () => {
+test('old libraries get starter profiles, deleted ones do not come back', () => {
   expect(cleanLibrary({}).profiles.map((p) => p.name)).toEqual(['Slowed + Hall', 'Nightcore'])
   expect(cleanLibrary({ profiles: [] }).profiles).toEqual([])
   expect(cleanLibrary({ settings: { discordId: '12; drop' } }).settings.discordId).toBe('')
@@ -65,7 +65,7 @@ test('Alte Bibliotheken bekommen Startprofile, geloeschte kommen nicht wieder', 
   expect(cleanPresence({ title: 'x', cover: 'kulisse://media/cover/0123456789abcdef' })?.cover).toBeUndefined()
 })
 
-test('Discord: Anmeldung, Titel, falsche ID und kein Discord', async () => {
+test('Discord: handshake, track, wrong ID and no Discord', async () => {
   const pipe = `\\\\?\\pipe\\tune-test-${process.pid}`
   const got: [number, any][] = []
   const frame = (op: number, data: unknown): Buffer => {
@@ -81,7 +81,7 @@ test('Discord: Anmeldung, Titel, falsche ID und kein Discord', async () => {
       got.push([d.readInt32LE(at), data])
       if (data.client_id === '1'.repeat(18)) {
         const ready = frame(1, { cmd: 'DISPATCH', evt: 'READY' })
-        // Nachrichten kommen nicht immer am Stueck an
+        // Messages do not always arrive in one piece
         s.write(ready.subarray(0, 5))
         setTimeout(() => s.write(ready.subarray(5)), 20)
       } else if (data.client_id) s.end(frame(2, { code: 4000, message: 'Invalid Client ID' }))

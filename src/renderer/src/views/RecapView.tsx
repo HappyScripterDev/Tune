@@ -14,7 +14,7 @@ import { mosaicOf } from './lists'
 
 const TOP = 50
 
-/** Der Jahresrueckblick: fuenf Bilder nacheinander, mit Pfeilen, Mausrad oder Enter */
+/** The yearly recap: five scenes in a row, with arrows, wheel or Enter */
 export function RecapView({ year }: { year: number }) {
   const t = useT()
   const stats = useLibrary((s) => s.stats.find((x) => x.year === year))

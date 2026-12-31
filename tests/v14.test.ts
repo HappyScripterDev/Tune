@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { expect, test, vi } from 'vitest'
 import { Accounts } from '../src/main/accounts'
 import { Store } from '../src/main/store'
-// @ts-expect-error reines Skript ohne Typen
+// @ts-expect-error plain script without types
 import { nextVersion } from '../scripts/version.mjs'
 
 vi.mock('electron', () => ({ net: {} }))
@@ -18,7 +18,7 @@ const ref = (n: string): string => n.replace(/\W/g, '').padEnd(11, '_').slice(0,
 const t = (n: string, artist = 'A'): Track => ({ id: `youtube:${ref(n)}`, source: 'youtube', ref: ref(n), title: n, artists: [{ name: artist }], duration: 100 })
 const place = (): Promise<string> => mkdtemp(join(tmpdir(), 'tune-'))
 
-test('Konto: anlegen, abmelden, anmelden, falsches Passwort', async () => {
+test('account: create, sign out, sign in, wrong password', async () => {
   const dir = await place()
   const a = new Accounts(dir)
   await a.load()
@@ -42,14 +42,14 @@ test('Konto: anlegen, abmelden, anmelden, falsches Passwort', async () => {
   await expect(again.register('test@example.org', 'anderes-pw', 'Neu')).rejects.toMatchObject({ code: 'email-taken' })
 })
 
-test('Konto: Eingaben', () => {
+test('account: input checks', () => {
   expect(accountProblem('a@b.de', '12345678', 'Mia')).toBeNull()
   expect(accountProblem('a@b.de', '1234567', 'Mia')).toBe('bad-password')
   for (const mail of ['', 'ab.de', 'a@b', 'a b@c.de', 'a@b.', 5]) expect(accountProblem(mail, '12345678', 'Mia')).toBe('bad-email')
   expect(accountProblem('a@b.de', '12345678', ' ')).toBe('bad-name')
 })
 
-test('Konto: das erste behaelt vorhandene Songs, das zweite faengt leer an', async () => {
+test('account: the first keeps existing songs, the second starts empty', async () => {
   const dir = await place()
   await writeFile(join(dir, 'library.json'), JSON.stringify({ likes: [t('alt')], settings: { language: 'en' } }))
   const a = new Accounts(dir)
@@ -67,7 +67,7 @@ test('Konto: das erste behaelt vorhandene Songs, das zweite faengt leer an', asy
   expect(store.library.likes.map((x) => x.title)).toEqual(['alt'])
 })
 
-test('Konto: kaputte oder fremde Eintraege oeffnen keinen anderen Ordner', async () => {
+test('account: broken or foreign entries open no other folder', async () => {
   const dir = await place()
   await writeFile(join(dir, 'accounts.json'), JSON.stringify({ accounts: [{ email: 'a@b.de', name: 'Mia', salt: 'a'.repeat(32), hash: 'b'.repeat(128), folder: '../../weg' }], active: 'a@b.de' }))
   const a = new Accounts(dir)
@@ -81,7 +81,7 @@ test('Konto: kaputte oder fremde Eintraege oeffnen keinen anderen Ordner', async
 const heard = { likes: [t('Eins', 'Rap A'), t('Zwei', 'Rap A'), t('Drei', 'Rock B')], history: [t('Vier', 'Rap C'), t('Eins', 'Rap A')], stats: [{ year: 2027, tracks: [{ track: t('Fuenf', 'Rap C'), plays: 4, seconds: 500 }] }], playlists: [] }
 const genres = { 'Rap A': 'Hip-Hop/Rap', 'Rap C': 'Hip-Hop/Rap', 'Rock B': 'Rock' }
 
-test('Mixtapes: Geschmack und Musikrichtung', () => {
+test('mixtapes: taste and genre', () => {
   const all = taste(heard)
   expect(all.map((a) => a.artist)).toEqual(['Rap A', 'Rap C', 'Rock B'])
   expect(all[0]!.tracks[0]!.title).toBe('Eins')
@@ -92,7 +92,7 @@ test('Mixtapes: Geschmack und Musikrichtung', () => {
   expect(plan(all, {}, 'x').map((p) => p.kind)).toEqual(['discover', 'artist', 'artist'])
 })
 
-test('Mixtapes: nichts doppelt, Entdeckungen sind neu, am selben Tag gleich', () => {
+test('mixtapes: no duplicates, discoveries are new, the same all day', () => {
   const all = taste(heard)
   const plans = plan(all, genres, '2027-01-01')
   const related = [[t('Eins (feat. X)', 'Rap A'), t('Zwei - Slowed', 'Rap A'), t('Drei (ultra slowed)', 'Rock B'), ...Array.from({ length: 20 }, (_, i) => t(`Neu ${i}`, `K${i % 9}`))], Array.from({ length: 20 }, (_, i) => t(`Neu ${i}`, `K${i % 9}`))]
@@ -112,14 +112,14 @@ test('Mixtapes: nichts doppelt, Entdeckungen sind neu, am selben Tag gleich', ()
   expect(today(new Date(2027, 0, 5))).toBe('2027-01-05')
 })
 
-test('Musikrichtung nur bei genau diesem Kuenstler', () => {
+test('genre only for exactly this artist', () => {
   const found = { results: [{ artistName: 'Savage Boy Avicii', primaryGenreName: 'Hip-Hop/Rap' }, { artistName: 'AVICII', primaryGenreName: 'Dance' }] }
   expect(pickGenre('Avicii', found)).toBe('Dance')
   expect(pickGenre('Avicii 2', found)).toBe('')
   expect(pickGenre('x', {})).toBe('')
 })
 
-test('Jeder Upload ergibt eine neuere Version', () => {
+test('every upload gives a newer version', () => {
   expect(nextVersion('1.4.0', 'v0.0.0')).toBe('1.4.0')
   expect(nextVersion('1.4.0', 'v1.4.0')).toBe('1.4.1')
   expect(nextVersion('1.4.0', 'v1.4.9')).toBe('1.4.10')

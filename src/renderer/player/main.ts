@@ -25,11 +25,11 @@ declare global {
 const { bridge } = window
 let volume = 1
 let tempo = 1
-/** Eigene Dateien aendern mit dem Tempo auch die Tonhoehe, bei YouTube macht das die Oberflaeche */
+/** For local files the tempo changes the pitch too, for YouTube the interface does that */
 let linked = false
-/** Sekunden, in denen jeder Titel am Ende fuer sich ausklingt */
+/** Seconds every track fades out on its own at its end */
 let tail = 0
-/** Einschlaf-Timer: zum Schluss wird alles langsam leiser */
+/** Sleep timer: near the end everything slowly gets quieter */
 let sleep: { at: number; fade: number } | undefined
 let dim = 1
 
@@ -44,7 +44,7 @@ const script = (src: string): Promise<void> =>
     }
     document.head.append(el)
   })
-/** Merkt sich nur Erfolge, damit nach einem Netzausfall ein neuer Versuch moeglich ist */
+/** Only remembers successes, so a new attempt is possible after losing the network */
 const once = <T>(make: () => Promise<T>): (() => Promise<T>) => {
   let value: Promise<T> | undefined
   return () => (value ??= make().catch((error) => {
@@ -53,9 +53,9 @@ const once = <T>(make: () => Promise<T>): (() => Promise<T>) => {
   }))
 }
 
-// ---- Windows-Mediensteuerung ----
-// Der YouTube-Rahmen wuerde sonst seine eigene Steuerung ohne Vor und Zurueck anmelden.
-// Chromium nimmt die Angaben des obersten Rahmens, der selbst Ton hat, also laeuft hier Stille mit.
+// ---- System media controls ----
+// Otherwise the YouTube frame would register its own controls without previous and next.
+// Chromium uses the details of the topmost frame that has sound itself, so silence plays along here.
 const silence = new Audio(URL.createObjectURL(new Blob([wav(20)], { type: 'audio/wav' })))
 silence.loop = true
 function wav(seconds: number): ArrayBuffer {
@@ -78,13 +78,13 @@ media.setActionHandler('seekto', (d) => d.seekTime !== undefined && bridge.emit(
 
 // ---- YouTube ----
 const ytApi = once(async () => {
-  // Reste eines gescheiterten Versuchs, sonst meldet sich das Skript nicht noch einmal
+  // Leftovers of a failed attempt, otherwise the script does not report again
   Reflect.deleteProperty(window, 'YT')
   const api = new Promise<void>((done) => (window.onYouTubeIframeAPIReady = done))
   await script('https://www.youtube.com/iframe_api')
   await inTime(api)
 })
-const inTime = <T>(wait: Promise<T>): Promise<T> => Promise.race([wait, new Promise<never>((_done, stop) => setTimeout(() => stop(new Error('YouTube antwortet nicht')), 11000))])
+const inTime = <T>(wait: Promise<T>): Promise<T> => Promise.race([wait, new Promise<never>((_done, stop) => setTimeout(() => stop(new Error('YouTube does not answer')), 11000))])
 
 // ---- SoundCloud ----
 const widgetUrl = (url: string): string => `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&auto_play=false&show_artwork=false`
@@ -116,25 +116,25 @@ bridge.onSounds(async (id, url) => {
   }
 })
 
-// ---- Zwei Decks wie am Mischpult: vorn laeuft der aktuelle Titel, hinten klingt der alte aus ----
+// ---- Two decks like on a mixer: the current track in front, the old one fading out behind ----
 type Load = Extract<PlayerCommand, { type: 'load' }>
 class Deck {
   key = 0
   active: Backend | undefined
   owner: 'youtube' | 'soundcloud' | 'file' | undefined
   paused = false
-  /** Hat der geladene Titel schon Ton? Vorher koennen noch Meldungen des alten Videos kommen. */
+  /** Does the loaded track have sound yet? Before that, messages of the old video can still arrive. */
   started = false
-  /** Alter Titel, der weiterspielt, bis der neue zu hoeren ist */
+  /** Old track that keeps playing until the new one can be heard */
   hold = false
-  /** Startstelle; ein Sprung waehrend des Ladens wuerde sonst verworfen */
+  /** Start position; a seek while loading would be lost otherwise */
   private early = 0
   private jump: number | undefined
   private guard: ReturnType<typeof setTimeout> | undefined
-  /** Blende beim ersten Ton, in Sekunden */
+  /** Fade at the first sound, in seconds */
   private enter = 0
   private gain = 1
-  /** Ausgleich zwischen lauten und leisen Titeln */
+  /** Levelling between loud and quiet tracks */
   trim = 1
   private sent = -1
   private fade: { from: number; to: number; at: number; seconds: number } | undefined
@@ -143,8 +143,8 @@ class Deck {
     return front === this
   }
 
-  // ---- Lautstaerke ----
-  /** Restliche Spielzeit in echten Sekunden */
+  // ---- Volume ----
+  /** Remaining play time in real seconds */
   get left(): number {
     if (!this.active) return 0
     const { time, duration } = this.active.time()
@@ -184,7 +184,7 @@ class Deck {
     if (Math.abs(level - this.sent) > 0.01 * volume || (level !== this.sent && !this.fade)) this.active.volume((this.sent = level))
   }
 
-  // ---- Meldungen ----
+  // ---- Messages ----
   private state(value: PlayState): void {
     if (!this.front) return
     bridge.emit({ type: 'state', key: this.key, state: value })
@@ -195,7 +195,7 @@ class Deck {
       this.started = true
       if (this.jump !== undefined) this.active?.seek(this.jump)
       this.jump = undefined
-      // Endet der alte Titel frueher als gedacht, wird auch die Blende kuerzer
+      // If the old track ends earlier than expected, the fade gets shorter too
       const seconds = back.hold ? Math.min(this.enter, back.left) : this.enter
       if (this.enter > 0) this.fadeTo(1, seconds)
       if (back.hold) back.fadeTo(0, seconds)
@@ -213,7 +213,7 @@ class Deck {
     if (this.front) bridge.emit({ type: 'ended', key: this.key })
     else this.stop()
   }
-  /** Kommt 12 Sekunden lang kein Ton, gilt der Titel als nicht erreichbar */
+  /** No sound for 12 seconds means the track cannot be reached */
   private watch(stalled = false): void {
     clearTimeout(this.guard)
     if ((stalled || !this.started) && !this.paused) this.guard = setTimeout(() => this.fail('offline'), 12000)
@@ -225,7 +225,7 @@ class Deck {
     if (duration > 0) media.setPositionState({ duration, position: Math.min(time, duration), playbackRate: this.pace })
   }
 
-  // ---- Quellen ----
+  // ---- Sources ----
   readonly youtube = once(async (): Promise<Backend & { load(id: string, at: number): void }> => {
     await ytApi()
     const place = document.createElement('div')
@@ -248,7 +248,7 @@ class Deck {
             } else if (data === 5) this.state('paused')
             else if (data === 2 && (this.paused || player.getCurrentTime() > 0)) this.state('paused')
             else if (data === 3) {
-              // Auch mitten im Song kann der Nachschub ausbleiben
+              // The supply can also dry up in the middle of a song
               this.watch(true)
               this.state('loading')
             }
@@ -327,7 +327,7 @@ class Deck {
     audio.onerror = own(() => audio.getAttribute('src') && this.fail('bad-file'))
   }
 
-  // ---- Befehle ----
+  // ---- Commands ----
   async load(command: Load): Promise<void> {
     const mine = command.key
     this.stop()
@@ -381,7 +381,7 @@ class Deck {
   pause(): void {
     this.paused = true
     clearTimeout(this.guard)
-    // Nach der Pause geht es ohne Blende weiter
+    // After a pause it goes on without a fade
     this.enter = 0
     this.fadeTo(1, 0)
     this.active?.pause()
@@ -398,7 +398,7 @@ let front = new Deck()
 let back = new Deck()
 
 function leave({ out, hold }: { out: number; hold: boolean }): void {
-  // Wer noch gar nicht zu hoeren war, wird einfach ersetzt. Der Titel davor blendet dann weiter aus.
+  // What could not be heard yet is simply replaced. The track before it keeps fading out.
   if (front.started && !front.paused && (hold || out > 0)) {
     back.stop()
     ;[front, back] = [back, front]
@@ -410,7 +410,7 @@ function leave({ out, hold }: { out: number; hold: boolean }): void {
 function doze(): void {
   if (!sleep) return
   const left = sleep.at - performance.now()
-  // Quadratisch faellt es dem Ohr gleichmaessiger vor
+  // Squared sounds more even to the ear
   dim = Math.min(1, Math.max(0, left / sleep.fade)) ** 2
   if (left > 0) return
   sleep = undefined
@@ -418,7 +418,7 @@ function doze(): void {
 }
 
 bridge.onCommand((command) => {
-  // Erst mit dem naechsten Abspielen wieder laut, sonst knackt es beim Ausschalten
+  // Only loud again with the next play, otherwise switching off clicks
   if (!sleep && (command.type === 'load' || command.type === 'play')) dim = 1
   switch (command.type) {
     case 'leave': leave(command); break
@@ -427,7 +427,7 @@ bridge.onCommand((command) => {
     case 'pause': back.stop(); front.pause(); silence.pause(); break
     case 'stop': back.stop(); front.stop(); silence.pause(); media.playbackState = 'none'; break
     case 'seek': front.seek(command.time); break
-    // shortcut: waehrend einer Blende gelten Tempo und Tonhoehe fuer beide Titel, trennen erst mit einer Klangkette je Deck
+    // shortcut: during a fade, tempo and pitch apply to both tracks. Separating them needs one sound chain per deck.
     case 'rate': ({ rate: tempo, linked } = command); front.active?.rate?.(); back.active?.rate?.(); break
     case 'volume': volume = command.volume; front.mix(); back.mix(); break
     case 'blend': ({ tail, two } = command); break

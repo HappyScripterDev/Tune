@@ -4,7 +4,7 @@ import { useT } from '../i18n'
 import { useUi } from '../state/ui'
 import { useUpdate } from '../state/updates'
 
-/** Oben in der Mitte. Auf der Buehne steht dort die Navigation, dann rutscht der Hinweis darunter. */
+/** Top centre. On the stage the navigation is there, so the notice moves below it. */
 export function UpdateBanner({ below = false }: { below?: boolean }) {
   const t = useT()
   const reduce = useReduce()

@@ -11,7 +11,7 @@ import { Cover } from '../ui/Cover'
 import { ListFrame } from './ListView'
 import { type Row, Rows } from './Rows'
 
-// Bleibt erhalten, wenn man von einem Ergebnis zurueckkommt
+// Survives coming back from a result
 let last: { query: string; kind: SearchKind } = { query: '', kind: 'song' }
 
 export function SearchView() {
@@ -56,7 +56,7 @@ export function SearchView() {
           <input autoFocus autoComplete="off" type="text" spellCheck={false} maxLength={200} aria-label={t.search} placeholder={t.searchPlaceholder} value={query} onChange={(e) => change(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); nav.current?.move(e.key === 'ArrowDown' ? 1 : -1) }
-              // Noch alte Treffer? Dann erst neu suchen statt den falschen Song zu starten
+              // Still old results? Then search again first instead of starting the wrong song
               if (e.key === 'Enter') query.trim() === asked ? nav.current?.open() : setAsked(query.trim())
             }}
             className="w-full border-b-[3px] border-ink bg-transparent pb-1.5 text-list leading-tight font-medium tracking-[-0.015em] outline-none placeholder:text-ink-3" />

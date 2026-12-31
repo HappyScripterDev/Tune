@@ -10,14 +10,14 @@ const chain = (...pages: string[]): Page => {
   return { tracks: [...now].map(song), ...(rest.length ? { next: async () => chain(...rest) } : {}) }
 }
 
-test('Seiten: alles in Reihenfolge, doppelte Songs bleiben, wiederholte Seiten nicht', async () => {
+test('pages: everything in order, duplicate songs stay, repeated pages do not', async () => {
   expect(refs(await allTracks(chain('abc', 'dea', 'f'), 100))).toBe('abcdeaf')
   expect(refs(await allTracks(chain('abc', 'abc', 'de'), 100))).toBe('abcde')
   expect(refs(await allTracks(chain('abc', '', 'de'), 100))).toBe('abc')
   expect(refs(await allTracks(chain('abc', 'def', 'ghi'), 4))).toBe('abcdef')
 })
 
-test('Seiten: endlos dieselbe Seite haengt nicht', async () => {
+test('pages: the same page forever does not hang', async () => {
   let calls = 0
   const loop = (): Page => ({ tracks: [song('a'), song('b')], next: async () => (calls++, loop()) })
   expect(refs(await allTracks(loop(), 5000))).toBe('ab')

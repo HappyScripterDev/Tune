@@ -1,16 +1,16 @@
 import { pack, unpack } from '@shared/session'
 import { current } from '@shared/queue'
-import { beforeClose } from './library'
+import { beforeClose, useLibrary } from './library'
 import { usePlayer } from './player'
 
-/** Merkt sich Lied, Stelle und Warteschlange und holt sie beim Start zurueck. Abgespielt wird erst auf Knopfdruck. */
+/** Remembers song, position and queue and brings them back at startup. Playing only starts at the press of a button. */
 export async function initSession(): Promise<void> {
   const { load, save } = window.kulisse.session
-  const old = await load()
+  const old = useLibrary.getState().settings.resume ? await load() : null
   if (old) {
     const queue = unpack(old)
     const duration = current(queue)?.track.duration ?? 0
-    // Kurz vor Schluss lohnt sich das Weiterhoeren nicht
+    // Shortly before the end it is not worth resuming
     const time = duration > 0 && duration - old.time < 10 ? 0 : old.time
     usePlayer.setState({ queue, time, duration, state: current(queue) ? 'paused' : 'idle', at: performance.now() })
   }

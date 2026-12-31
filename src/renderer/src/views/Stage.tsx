@@ -40,7 +40,7 @@ function useItems(tab: Tab): { items: Item[]; first: number; note?: { text: stri
       }))
       const seen = new Set<string>()
       const picks = (home.value ?? []).filter((c) => !seen.has(c.id) && seen.add(c.id)).map((c): Item => ({ key: c.id, title: c.title, subtitle: c.subtitle || t[c.kind], cover: c.cover, action: t.open, open: () => go({ view: 'list', id: c.id, title: c.title, cover: c.cover }) }))
-      // Anfang Dezember liegt der Rueckblick ganz vorn
+      // In early December the recap comes first
       const year = recapDue(new Date())
       const heard = stats.find((s) => s.year === year)?.tracks.filter((h) => h.plays > 0) ?? []
       const recap: Item[] = year && heard.length > 0 ? [{ key: `recap:${year}`, title: t.recapTitle(year), subtitle: t.recapHint, icon: <Sparkles />, action: t.open, open: () => go({ view: 'recap', year }) }] : []
@@ -52,7 +52,7 @@ function useItems(tab: Tab): { items: Item[]; first: number; note?: { text: stri
         key: `i:${track.id}`, title: track.title, subtitle: [t.idea, names(track)].filter(Boolean).join(' · '), cover: track.cover, action: t.play,
         open: () => usePlayer.getState().play(fresh, i), menu: () => trackMenu(track),
       }))
-      const start: Item[] = tapes.length > 0 ? [] : [{ key: 'mix:start', title: t.mixStart, subtitle: mixing ? t.mixing : t.mixStartHint, icon: <CassetteTape />, action: t.search, open: search.open }]
+      const start: Item[] = tapes.length > 0 || !settings.mixes ? [] : [{ key: 'mix:start', title: t.mixStart, subtitle: mixing ? t.mixing : t.mixStartHint, icon: <CassetteTape />, action: t.search, open: search.open }]
       const items = [...recap, ...tapes, ...start, ...ideas, ...recent, ...picks]
       const note = home.error ? { text: errorText(home.error), retry: home.retry } : !home.value ? { text: t.loading, retry: home.retry } : undefined
       return { items, first: 0, note }
@@ -85,7 +85,7 @@ function useItems(tab: Tab): { items: Item[]; first: number; note?: { text: stri
   }, [tab, t, history, playlists, albums, likes.length, files, home.value, home.error, home.retry, go, stats, mixes, mixing])
 }
 
-/** Lage eines Covers nach Abstand zum aktiven, gemessen an der Referenz (siehe DESIGN.md) */
+/** Position of a cover by its distance from the active one */
 const SIZE = 370
 const table = { at: [0, 1, 2, 3], scale: [1, 0.6, 0.5, 0.42], x: [0, 0, -147, -230], y: [0, 219, 324, 420], opacity: [1, 1, 1, 0] }
 const mix = (row: number[], d: number): number => {

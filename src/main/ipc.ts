@@ -7,7 +7,7 @@ import { TEMPO } from '@shared/sound'
 import { extractPalette } from '@shared/palette'
 import type { ImportResult, PlayerCommand, Result, SearchKind } from '@shared/types'
 import { cleanBackup, cleanBar, cleanCover, cleanFade, cleanLibrary, cleanLines, cleanPresence, cleanSession, cleanTrack, isCollectionId, isDiscordId } from '@shared/validate'
-import { app, type BrowserWindow, dialog, ipcMain, nativeImage } from 'electron'
+import { app, type BrowserWindow, dialog, ipcMain, nativeImage, shell } from 'electron'
 import { AppError } from './errors'
 import { request } from './http'
 import type { Accounts } from './accounts'
@@ -25,12 +25,12 @@ import type { Updates } from './updates'
 
 interface Deps { window: BrowserWindow; player: PlayerWindow; bar: Bar; discord: Discord; tap(mute: boolean): Promise<void>; music: MusicSource; store: Store; local: LocalFiles; wallpaper: string; accounts: Accounts; updates: Updates; flush(): Promise<void> }
 
-/** Mehr als doppelt so laut macht der Ausgleich nie */
+/** Levelling never makes a track more than twice as loud */
 const LOUDEST = 2
 const bad = (): never => {
   throw new AppError('unknown')
 }
-/** Alles andere geht erst nach der Anmeldung */
+/** Everything else only works after sign-in */
 const OPEN = ['account:register', 'account:login', 'update:check', 'update:run']
 const track = (v: unknown) => cleanTrack(v) ?? bad()
 
@@ -72,8 +72,25 @@ export function registerIpc({ window, player, bar, discord, tap, music, store, l
     void player.command({ type: 'stop' })
     bar.show(null)
     void discord.show('', null)
-    // Erst antworten, dann neu laden
+    // Answer first, then reload
     setImmediate(() => window.webContents.reload())
+    return null
+  })
+
+  handle('account:password', async (old, next) => {
+    await accounts.changePassword(old, next)
+    return null
+  })
+
+  // shortcut: Windows only for now, Linux would need a .desktop file in ~/.config/autostart
+  const canAutostart = process.platform === 'win32' && app.isPackaged && !process.env.KULISSE_TEST
+  handle('system:autostart', () => (canAutostart ? app.getLoginItemSettings().openAtLogin : null))
+  handle('system:set-autostart', (on) => {
+    if (canAutostart) app.setLoginItemSettings({ openAtLogin: on === true })
+    return null
+  })
+  handle('system:open-data', async () => {
+    if (await shell.openPath(app.getPath('userData'))) return bad()
     return null
   })
 
@@ -94,7 +111,7 @@ export function registerIpc({ window, player, bar, discord, tap, music, store, l
   handle('music:home', () => music.home())
   handle('music:related', async (value) => {
     const t = track(value)
-    // Dateien und SoundCloud-Titel kennt YouTube nur, wenn es dort denselben Song gibt
+    // YouTube only knows files and SoundCloud tracks if it has the same song
     const id = t.source === 'youtube' ? t.ref : (t.match ?? bestMatch(t, (await music.search(`${t.title} ${t.artists[0]?.name ?? ''}`.slice(0, 200), 'song')).tracks)?.ref)
     return id ? music.related(id) : []
   })
@@ -133,7 +150,7 @@ export function registerIpc({ window, player, bar, discord, tap, music, store, l
   ipcMain.handle('library:load', (event) => (mine(event) && accounts.user ? store.library : null))
   handle('library:save', async (value) => {
     const next = cleanLibrary(value)
-    // Ordner und Hintergrund aendert nur der Hauptprozess ueber echte Dialoge, die Oberflaeche darf Ordner hoechstens entfernen
+    // Only the main process changes folders and background, through real dialogs. The interface may only remove folders.
     const known = store.library.settings
     next.settings.folders = known.folders.filter((f) => next.settings.folders.includes(f))
     next.settings.wallpaper = known.wallpaper
@@ -223,6 +240,10 @@ export function registerIpc({ window, player, bar, discord, tap, music, store, l
   })
   ipcMain.on('bar:lyrics', (event, lines: unknown) => {
     if (mine(event)) bar.lyrics(cleanLines(lines))
+  })
+  handle('bar:reset', () => {
+    bar.reset()
+    return null
   })
   ipcMain.on('window:do', (event, what: unknown) => {
     if (!mine(event)) return

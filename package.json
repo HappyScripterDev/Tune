@@ -1,9 +1,18 @@
 {
   "name": "tune",
   "productName": "Tune",
-  "version": "1.4.0",
-  "description": "Musik als Bühne",
-  "author": "Tune",
+  "version": "1.5.0",
+  "description": "Music as a stage: a desktop player for YouTube, SoundCloud and your own files",
+  "author": {
+    "name": "HappyScripterDev",
+    "email": "HappyScripterDev@users.noreply.github.com"
+  },
+  "homepage": "https://happyscripterdev.github.io/Tune/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HappyScripterDev/Tune.git"
+  },
+  "bugs": "https://github.com/HappyScripterDev/Tune/issues",
   "private": true,
   "type": "module",
   "main": "out/main/index.js",
@@ -13,7 +22,9 @@
     "start": "electron-vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "installer": "electron-vite build && electron-builder --win nsis"
+    "installer": "electron-vite build && electron-builder --win nsis",
+    "installer:linux": "electron-vite build && electron-builder --linux",
+    "smoke": "electron scripts/smoke.cjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
@@ -73,6 +84,31 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "artifactName": "Tune-Setup-${version}.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "AudioVideo",
+      "executableName": "tune",
+      "synopsis": "Music as a stage",
+      "maintainer": "HappyScripterDev <HappyScripterDev@users.noreply.github.com>",
+      "executableArgs": [
+        "--ozone-platform=x11"
+      ],
+      "artifactName": "Tune-${version}.${ext}"
     },
     "publish": {
       "provider": "github",

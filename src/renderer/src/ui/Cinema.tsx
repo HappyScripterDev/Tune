@@ -5,7 +5,7 @@ import { useUi } from '../state/ui'
 
 const QUIET = 4000
 
-/** Kinomodus: laeuft Musik und bewegt sich niemand, treten die Bedienelemente ab und die Balken fahren ein. */
+/** Cinema mode: when music plays and nobody moves, the controls step back and the bars slide in. */
 export function Cinema() {
   const reduce = useReduce()
   const ready = useUi((s) => s.routes.at(-1)!.view === 'now' && !s.sound && !s.menu && !s.dialog && s.visible)

@@ -3,7 +3,7 @@ export type MusicLink =
   | { source: 'spotify'; kind: 'playlist' | 'album' | 'track'; id: string }
   | { source: 'soundcloud'; url: string }
 
-/** Bekannte Seite, aber vielleicht ein Kanal oder Kuenstler, den Tune nicht einlesen kann */
+/** A known site, but maybe a channel or artist that Tune cannot import */
 export const isMusicHost = (input: string): boolean => /^\s*(https?:\/\/)?([\w-]+\.)*(youtube\.com|youtu\.be|spotify\.com|soundcloud\.com)(\/|$)/i.test(input)
 
 export function parseLink(input: string): MusicLink | null {
@@ -22,7 +22,7 @@ export function parseLink(input: string): MusicLink | null {
 
   if (host === 'youtube.com' || host === 'music.youtube.com' || host === 'youtu.be') {
     const list = url.searchParams.get('list')
-    // RD… sind persoenliche Radio-Mixe ohne feste Titelliste
+    // RD… are personal radio mixes without a fixed track list
     if (list && /^[\w-]{10,}$/.test(list) && !list.startsWith('RD')) return { source: 'youtube', kind: 'playlist', id: list }
     const video = host === 'youtu.be' ? parts[0] : (url.searchParams.get('v') ?? (parts[0] === 'shorts' ? parts[1] : null))
     return video && /^[\w-]{11}$/.test(video) ? { source: 'youtube', kind: 'video', id: video } : null

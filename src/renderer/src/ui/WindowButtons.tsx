@@ -3,7 +3,7 @@ import { useUi } from '../state/ui'
 
 const Icon = ({ d }: { d: string }) => <svg aria-hidden viewBox="0 0 10 10" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="1.1"><path d={d} /></svg>
 
-/** Eigene Fensterknoepfe, weil das randlose Fenster keine von Windows hat */
+/** Own window buttons, because the frameless window has none from the system */
 export function WindowButtons() {
   const t = useT()
   const maximized = useUi((s) => s.maximized)

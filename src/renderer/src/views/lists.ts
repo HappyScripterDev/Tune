@@ -11,7 +11,7 @@ interface Files { tracks: Track[]; scanning: boolean; scan(): Promise<void> }
 let again = false
 export const useFiles = create<Files>()((set, get) => ({
   tracks: [], scanning: false,
-  // Unveraenderte Dateien kommen im Hauptprozess aus dem Zwischenspeicher, darum darf das oft laufen
+  // Unchanged files come from the cache in the main process, so this may run often
   scan: async () => {
     if (get().scanning) return void (again = true)
     set({ scanning: true })
@@ -33,7 +33,7 @@ export interface ListData {
   loading: boolean
   error?: ErrorCode
   retry(): void
-  /** Nur fuer Alben, Kuenstler und Playlists von YouTube Music */
+  /** Only for albums, artists and playlists from YouTube Music */
   collection?: Collection
 }
 
@@ -46,7 +46,7 @@ export const mosaicOf = (tracks: Track[]): string[] => {
   return [...out]
 }
 
-/** `hint` ist das angeklickte Cover mit Titel, damit beim Laden nichts leer steht */
+/** `hint` is the clicked cover with its title, so nothing is empty while loading */
 export function useList(id: string, hint: { title?: string; cover?: string }): ListData {
   const t = useT()
   const likes = useLibrary((s) => s.likes)

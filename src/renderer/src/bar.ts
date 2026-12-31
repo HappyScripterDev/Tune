@@ -4,7 +4,7 @@ import { useLibrary } from './state/library'
 import { livePosition, rateOf, usePlayer } from './state/player'
 import { useUi } from './state/ui'
 
-/** Haelt die kleine Leiste auf dem Stand, die der Hauptprozess beim Minimieren zeigt. */
+/** Keeps the small bar up to date that the main process shows while minimised. */
 export function initBar(): void {
   let sent = ''
   let sung = ''
@@ -25,13 +25,13 @@ export function initBar(): void {
     const { queue, state, time, duration } = usePlayer.getState()
     const { likes, settings } = useLibrary.getState()
     const track = current(queue)?.track
-    // Solange die Leiste nicht zu sehen ist, reicht der grobe Stand
+    // While the bar is out of sight a rough state is enough
     const covered = useUi.getState().visible
     const value = track ? {
       title: track.title, artist: names(track), ...(track.cover ? { cover: track.cover } : {}), playing: state === 'playing' || state === 'loading', liked: likes.some((l) => l.id === track.id),
       canSkip: next(queue, 'skip') !== null, language: settings.language, reduce: settings.reduceMotion, rate: rateOf(track),
       progress: duration && !covered ? Math.round((time / duration) * 400) / 400 : 0,
-      time: covered ? 0 : Math.round(livePosition() * 10) / 10,
+      time: covered ? 0 : Math.round(Math.max(0, livePosition() + settings.lyricsShift) * 10) / 10,
     } : null
     void lyrics()
     const text = JSON.stringify(value)

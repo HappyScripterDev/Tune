@@ -4,7 +4,7 @@ import electronUpdater from 'electron-updater'
 
 const EVERY = 15 * 60 * 1000
 
-/** Neue Versionen kommen aus den GitHub-Veroeffentlichungen. Geladen und installiert wird erst auf Knopfdruck. */
+/** New versions come from the GitHub releases. Download and install only start at the press of a button. */
 export class Updates {
   now: Update | null = null
   private readonly updater = electronUpdater.autoUpdater
@@ -34,7 +34,7 @@ export class Updates {
     setInterval(() => void this.check(), EVERY).unref()
   }
 
-  /** `false`: GitHub ist gerade nicht erreichbar */
+  /** `false`: GitHub cannot be reached right now */
   async check(): Promise<boolean> {
     if (!app.isPackaged) return true
     if (this.busy) return true
@@ -50,7 +50,7 @@ export class Updates {
       return this.set({ ...this.now, step: 'failed' })
     }
     this.set({ ...this.now, step: 'installing', percent: 100 })
-    // Erst sichern: das Installationsprogramm wartet nicht ewig auf Tune
+    // Save first: the installer does not wait for Tune forever
     await this.flush()
     this.updater.quitAndInstall(true, true)
   }

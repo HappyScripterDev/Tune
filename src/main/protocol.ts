@@ -8,7 +8,7 @@ import type { LocalFiles } from './local'
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' }
 const none = (status = 404): Response => new Response(null, { status })
 
-/** Bereichsanfragen sind noetig, damit man in eigenen Dateien springen kann. */
+/** Range requests are needed so you can seek in your own files. */
 async function file(path: string, type: string, range: string | null): Promise<Response> {
   if (!existsSync(path)) return none()
   const { size } = await stat(path)

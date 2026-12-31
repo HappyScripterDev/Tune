@@ -22,7 +22,7 @@ const round = (v: number, step: number): number => Math.round(v / step) * step
 export const toPitch = (tempo: number): number => 12 * Math.log2(tempo)
 export const toTempo = (pitch: number): number => 2 ** (pitch / 12)
 
-/** Gekoppelt wie bei einer Schallplatte: schneller heisst hoeher, und umgekehrt. */
+/** Linked like on a record: faster means higher, and the other way round. */
 export function withTempo(s: Sound, tempo: number): Sound {
   const next = between(round(tempo, 0.01), TEMPO.min, TEMPO.max)
   return { ...s, tempo: next, pitch: s.linked ? toPitch(next) : s.pitch }
@@ -37,17 +37,17 @@ export const starters: SoundProfile[] = [
   { id: 'slowed', name: 'Slowed + Hall', sound: { ...defaultSound, tempo: 0.85, pitch: toPitch(0.85), linked: true, reverb: true, room: 0.45 } },
   { id: 'nightcore', name: 'Nightcore', sound: { ...defaultSound, tempo: 1.25, pitch: toPitch(1.25), linked: true } },
 ]
-/** „Für alle Titel behalten“ ist eine Gewohnheit, kein Klang, und gehoert darum nicht zum Profil */
+/** "Keep for all tracks" is a habit, not a sound, so it does not belong to the profile */
 export const sameSound = (a: Sound, b: Sound): boolean =>
   Math.abs(a.tempo - b.tempo) < 0.004 && Math.abs(a.pitch - b.pitch) < 0.04 && a.linked === b.linked && a.reverb === b.reverb && a.room === b.room && a.eq === b.eq && a.gains.every((g, i) => g === b.gains[i])
 
-/** Eigene Dateien drehen Tempo und Tonhoehe schon im Player gemeinsam, dort bleibt nichts zu tun. */
+/** The player already changes tempo and pitch of your own files together, nothing left to do there. */
 export const shiftFor = (s: Sound, source: Source): number => (s.linked && source === 'local' ? 0 : s.pitch)
 
 export const shapes = (s: Sound, source: Source): boolean =>
   Math.abs(shiftFor(s, source)) > 0.01 || (s.reverb && s.room > 0) || (s.eq && s.gains.some((g) => g !== 0))
 
-/** Verstaerkung des Equalizers bei einer Frequenz in dB, fuer die gezeichnete Kurve */
+/** Equalizer gain at one frequency in dB, for the drawn curve */
 export function response(gains: number[], f: number): number {
   const w = Math.log2(f)
   return gains.reduce((sum, g, i) => {

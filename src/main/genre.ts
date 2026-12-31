@@ -4,13 +4,13 @@ import { request } from './http'
 
 interface Found { results?: { artistName?: unknown; primaryGenreName?: unknown }[] }
 
-/** Nur bei genau gleichem Namen, sonst bekaeme eine unbekannte Band die Richtung einer fremden */
+/** Only for exactly the same name, otherwise an unknown band would get someone else's genre */
 export const pickGenre = (artist: string, found: Found): string => {
   const hit = found.results?.find((r) => typeof r.artistName === 'string' && plain(r.artistName) === plain(artist))
   return typeof hit?.primaryGenreName === 'string' ? hit.primaryGenreName.slice(0, 60) : ''
 }
 
-/** Musikrichtung eines Kuenstlers aus Apples freier Musiksuche. Leer, wenn sie ihn nicht kennt. */
+/** An artist's genre from Apple's free music search. Empty if it does not know them. */
 export async function genre(artist: string): Promise<string> {
   const r = await request(`https://itunes.apple.com/search?${new URLSearchParams({ term: artist, entity: 'musicArtist', limit: '5', country: 'US' })}`)
   if (!r.ok) throw new AppError('throttled')

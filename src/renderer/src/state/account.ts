@@ -1,5 +1,5 @@
 import type { Account } from '@shared/account'
 import { create } from 'zustand'
 
-/** Aendert sich nur durch An- und Abmelden, danach laedt die Oberflaeche neu */
+/** Only changes by signing in and out, the interface reloads afterwards */
 export const useAccount = create<Account>()(() => ({ name: '', email: '' }))

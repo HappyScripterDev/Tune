@@ -3,7 +3,7 @@ import type { Track } from './types'
 export type Repeat = 'off' | 'all' | 'one'
 
 export interface QueueItem {
-  /** Derselbe Song darf mehrfach in der Schlange stehen */
+  /** The same song may be in the queue more than once */
   key: number
   track: Track
 }
@@ -13,7 +13,7 @@ export interface Queue {
   index: number
   repeat: Repeat
   shuffle: boolean
-  /** Reihenfolge vor dem Mischen, als Schluessel */
+  /** Order before shuffling, as keys */
   original: number[]
   nextKey: number
 }
@@ -40,7 +40,7 @@ export function start(q: Queue, tracks: Track[], index: number, random = Math.ra
   return q.shuffle ? setShuffle(next, true, random) : next
 }
 
-/** Der laufende Titel bleibt in jedem Fall der laufende. */
+/** The current track stays the current one in any case. */
 export function setShuffle(q: Queue, on: boolean, random = Math.random): Queue {
   const now = current(q)
   if (!now) return { ...q, shuffle: on }
@@ -53,7 +53,7 @@ export function setShuffle(q: Queue, on: boolean, random = Math.random): Queue {
   return { ...q, shuffle: false, items, index: items.findIndex((i) => i.key === now.key) }
 }
 
-/** `auto`: der Titel ist zu Ende gelaufen. `skip`: jemand hat Weiter gedrueckt. */
+/** `auto`: the track has ended. `skip`: somebody pressed next. */
 export function next(q: Queue, why: 'auto' | 'skip'): Queue | null {
   if (q.items.length === 0) return null
   if (why === 'auto' && q.repeat === 'one') return q
@@ -82,7 +82,7 @@ export function add(q: Queue, tracks: Track[], where: 'next' | 'end'): Queue {
   }
 }
 
-/** Wird der laufende Titel entfernt, rueckt der naechste an seine Stelle. */
+/** If the current track is removed, the next one takes its place. */
 export function remove(q: Queue, key: number): Queue {
   const at = q.items.findIndex((i) => i.key === key)
   if (at === -1) return q

@@ -13,7 +13,7 @@ export function keepListening(plays = 0): void {
   pending = 0
 }
 
-/** Zaehlt gehoerte Zeit fuer den Rueckblick. Als gehoert gilt ein Titel nach 30 Sekunden, ein kurzer nach der Haelfte. */
+/** Counts listening time for the recap. A track counts as heard after 30 seconds, a short one after half. */
 export function listen(now: Track, nowKey: number, duration: number): void {
   const at = performance.now()
   const step = (at - last) / 1000
@@ -23,7 +23,7 @@ export function listen(now: Track, nowKey: number, duration: number): void {
     ;[track, key, total, counted] = [now, nowKey, 0, false]
     return
   }
-  // Nach einer Pause beginnt die Uhr neu
+  // After a pause the clock starts again
   if (step > 2) return
   pending += step
   total += step

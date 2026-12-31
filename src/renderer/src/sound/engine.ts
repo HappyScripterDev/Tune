@@ -9,7 +9,7 @@ import { useUi } from '../state/ui'
 import { measured, needsMeter } from './level'
 import shifterUrl from './shifter.worklet.ts?worker&url'
 
-/** `listen`: nur mithoeren, fuer das Licht. `shape`: Original stumm, der bearbeitete Ton kommt von hier. */
+/** `listen`: only listening, for the light. `shape`: the original is muted, the processed sound comes from here. */
 type Mode = 'off' | 'listen' | 'shape'
 
 let ctx: AudioContext | undefined
@@ -21,7 +21,7 @@ let wanted: Mode = 'off'
 let busy = false
 let broken = 0
 
-/** Nachhall eines grossen Raums: Rauschen, das ausklingt und dabei dumpfer wird */
+/** Reverb of a large room: noise that fades and gets duller on the way */
 function room(at: AudioContext): AudioBuffer {
   const seconds = 3.2
   const buffer = at.createBuffer(2, at.sampleRate * seconds, at.sampleRate)
@@ -48,7 +48,7 @@ async function build(at: AudioContext) {
   const hall = new ConvolverNode(at, { buffer: room(at) })
   const limit = new DynamicsCompressorNode(at, { threshold: -1.5, knee: 0, ratio: 20, attack: 0.002, release: 0.12 })
   const ear = new AnalyserNode(at, { fftSize: 1024, smoothingTimeConstant: 0.5 })
-  // Bewertung nach BS.1770, dahinter misst der Pegelmesser. Sein Ausgang bleibt still.
+  // Weighting after BS.1770, the level meter measures behind it. Its output stays silent.
   const weigh = new BiquadFilterNode(at, { type: 'highshelf', frequency: 1682, gain: 4 })
   const meter = new AudioWorkletNode(at, 'meter')
   meter.port.onmessage = ({ data }) => measured(data as number)
@@ -69,7 +69,7 @@ function apply(sound: Sound, source: Source): void {
   const gains = sound.eq ? sound.gains : BANDS.map(() => 0)
   nodes.shifter.parameters.get('pitch')!.value = shiftFor(sound, source)
   nodes.bands.forEach((band, i) => to(band.gain, gains[i]!))
-  // Platz fuer angehobene Baender, sonst uebersteuert es
+  // Headroom for boosted bands, otherwise it clips
   to(nodes.before.gain, 10 ** ((-0.6 * Math.max(0, ...BANDS.map((f) => response(gains, f)))) / 20))
   const wet = sound.reverb ? sound.room : 0
   to(nodes.wet.gain, wet * 1.5)
@@ -82,8 +82,8 @@ function drop(): void {
   input = stream = undefined
 }
 
-/** Der Hauptprozess ruft das auf, weil Chromium das Mithoeren nur nach einer Eingabe erlaubt.
- *  Er gibt dabei immer nur den eigenen Player frei. */
+/** The main process calls this because Chromium only allows listening after an input.
+ *  It only ever shares the app's own player. */
 window.kulisseTap = async () => {
   const fresh = await navigator.mediaDevices.getDisplayMedia({ video: { width: 16, height: 16, frameRate: 1 }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
   fresh.getVideoTracks().forEach((t) => t.stop())
@@ -116,7 +116,7 @@ async function settle(): Promise<void> {
       if (next === 'off') drop()
       else {
         const done = await window.kulisse.sound.tap(next === 'shape')
-        if (!done.ok) throw new Error('Ton nicht erreichbar')
+        if (!done.ok) throw new Error('Sound not reachable')
       }
       mode = next
       broken = 0
@@ -126,7 +126,7 @@ async function settle(): Promise<void> {
     drop()
     mode = 'off'
     if (wanted === 'shape' && broken === 0) useUi.getState().say(texts().soundFailed)
-    // shortcut: nach drei Fehlversuchen ist bis zur naechsten Aenderung Ruhe
+    // shortcut: after three failed attempts it rests until the next change
     if (++broken < 3) setTimeout(() => void settle(), 1500)
   } finally {
     busy = false
@@ -136,7 +136,7 @@ async function settle(): Promise<void> {
 export function initSound(): void {
   let sent = ''
   let sentBlend = ''
-  // Nach dem Neustart steht schon ein Titel da, aber der Player hat noch keinen Ton zum Mithoeren
+  // After a restart there already is a track, but the player has no sound to listen to yet
   let started = false
   const update = (): void => {
     const { sound, blend, reduceMotion } = useLibrary.getState().settings
@@ -169,7 +169,7 @@ export function initSound(): void {
   useUi.subscribe((s, old) => s.visible !== old.visible && update())
 }
 
-/** So viel spaeter kommt bearbeiteter Ton an, in Sekunden. Die Lyrics richten sich danach. */
+/** Processed sound arrives this much later, in seconds. The lyrics follow it. */
 export function soundDelay(): number {
   if (mode !== 'shape' || !ctx || !nodes) return 0
   const pitch = nodes.shifter.parameters.get('pitch')!.value
@@ -178,7 +178,7 @@ export function soundDelay(): number {
 
 const bins = new Uint8Array(512)
 let peak = 40
-/** Staerke des Basses von 0 bis 1, unabhaengig von der Lautstaerke */
+/** Strength of the bass from 0 to 1, independent of the volume */
 export function bass(): number {
   if (!nodes || mode === 'off') return 0
   nodes.ear.getByteFrequencyData(bins)

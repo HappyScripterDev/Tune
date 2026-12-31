@@ -50,6 +50,16 @@ const de = {
   recapAgain: (y: number) => `${y} noch einmal hören`, recapTop: (n: number) => (n === 1 ? 'Dein meistgehörter Song' : `Deine ${n} meistgehörten Songs`), recapSave: 'Als Playlist speichern', recapPlaylist: (y: number) => `Meine Songs ${y}`, recapSaved: (name: string) => `„${name}“ liegt bei deinen Playlists`, recapNext: 'Weiter', recapPage: (i: number, n: number) => `Bild ${i} von ${n}`,
   addedTo: (name: string) => `Zu „${name}“ hinzugefügt`, alreadyIn: (name: string) => `Schon in „${name}“`, addedQueue: 'Zur Warteschlange hinzugefügt', stopped: 'Mehrere Titel ließen sich nicht abspielen. Die Wiedergabe hält an.',
   keyBrowse: 'Blättern', keySpace: 'Leertaste', keyPause: 'Abspielen und Pause', keyTabs: 'Bereich wechseln', keyBack: 'Zurück', keyMove: 'Titel in eigener Playlist verschieben', keyRemove: 'Titel aus eigener Playlist entfernen', keyEntf: 'Entf', keyCtrl: 'Strg', keySeek: '10 Sekunden springen',
+  parts: { account: 'Konto', general: 'Allgemein', look: 'Aussehen', playback: 'Wiedergabe', lyrics: 'Lyrics', bar: 'Mini-Leiste', mixes: 'Mixtapes', library: 'Bibliothek', discord: 'Discord', keys: 'Tasten', about: 'Über Tune' },
+  accountLocal: 'Liegt nur auf diesem PC', passwordChange: 'Ändern', passwordOld: 'Bisheriges Passwort', passwordNew: 'Neues Passwort', passwordChanged: 'Passwort geändert',
+  autostart: 'Mit Windows starten', autostartHint: 'Tune öffnet sich nach der Anmeldung am PC', tray: 'Nach dem Schließen weiterspielen', trayHint: 'Tune bleibt als Symbol neben der Uhr', resume: 'Letzten Titel merken', resumeHint: 'Beim Start stehen Lied, Stelle und Warteschlange wieder da',
+  glow: 'Helligkeit des Hintergrunds', glows: { dim: 'Dunkel', normal: 'Normal', bright: 'Hell' }, beams: 'Scheinwerfer', beamsHint: 'Lichtkegel, die mit dem Bass aufgehen', beamsOff: 'Aus, solange „Bewegung reduzieren“ an ist',
+  size: 'Größe der Oberfläche', sizeHint: 'Schrift, Cover und Knöpfe', sizes: { small: 'Klein', normal: 'Normal', large: 'Groß' }, soundHint: 'Tempo, Tonhöhe, Equalizer und Hall',
+  lyricsSize: 'Schriftgröße', lyricsShift: 'Zeitversatz', lyricsShiftHint: 'Plus zeigt die Zeilen früher, Minus später',
+  barPlace: 'Position der Leiste', barPlaceHint: 'Zurück nach oben in die Mitte', barPlaced: 'Die Leiste sitzt wieder oben in der Mitte',
+  mixes: 'Mixtapes auf der Startseite', mixesHint: 'Jeden Tag neu aus dem, was du hörst. Dafür fragt Tune bei Apple die Musikrichtung deiner Künstler ab.', mixAgainHint: 'Tauscht alle Mixtapes sofort aus', mixGo: 'Mischen', mixingShort: 'Mischt …',
+  forget: 'Hörverlauf', forgetHint: 'Zuletzt gehörte Titel und Zahlen für den Rückblick', forgetQuestion: 'Hörverlauf löschen?', forgetDetail: '„Zuletzt gehört“ und die Zahlen für den Rückblick sind danach weg. Likes und Playlists bleiben. Das lässt sich nicht rückgängig machen.', forgotten: 'Hörverlauf gelöscht',
+  data: 'Datenordner', dataHint: 'Bibliothek und Einstellungen auf diesem PC', news: 'Was ist neu', newsHint: 'Alle Versionen mit ihren Änderungen', report: 'Fehler melden', reportHint: 'Auf GitHub, dafür brauchst du dort ein Konto', githubHint: 'Quellcode, Anleitungen und Fragen',
   register: 'Konto anlegen', login: 'Anmelden', logout: 'Abmelden', toLogin: 'Ich habe schon ein Konto', toRegister: 'Neues Konto anlegen',
   registerHint: 'Dein Konto liegt nur auf diesem PC. Merk dir das Passwort gut, es lässt sich nicht zurücksetzen.', registerKeeps: 'Deine Songs und Playlists bleiben da.', loginHint: 'Schön, dass du wieder da bist.',
   accountName: 'Nutzername', accountEmail: 'E-Mail', accountPassword: 'Passwort', passwordHint: 'Mindestens 8 Zeichen', showPassword: 'Passwort zeigen', hidePassword: 'Passwort verbergen',
@@ -110,6 +120,16 @@ const en: typeof de = {
   recapAgain: (y) => `Listen to ${y} again`, recapTop: (n) => (n === 1 ? 'Your most played song' : `Your ${n} most played songs`), recapSave: 'Save as playlist', recapPlaylist: (y) => `My songs ${y}`, recapSaved: (name) => `“${name}” is in your playlists`, recapNext: 'Next', recapPage: (i, n) => `Page ${i} of ${n}`,
   addedTo: (name) => `Added to “${name}”`, alreadyIn: (name) => `Already in “${name}”`, addedQueue: 'Added to queue', stopped: 'Several tracks could not be played. Playback stopped.',
   keyBrowse: 'Browse', keySpace: 'Space', keyPause: 'Play and pause', keyTabs: 'Switch section', keyBack: 'Back', keyMove: 'Move track in your playlist', keyRemove: 'Remove track from your playlist', keyEntf: 'Del', keyCtrl: 'Ctrl', keySeek: 'Skip 10 seconds',
+  parts: { account: 'Account', general: 'General', look: 'Appearance', playback: 'Playback', lyrics: 'Lyrics', bar: 'Mini bar', mixes: 'Mixtapes', library: 'Library', discord: 'Discord', keys: 'Shortcuts', about: 'About Tune' },
+  accountLocal: 'Stored on this PC only', passwordChange: 'Change', passwordOld: 'Current password', passwordNew: 'New password', passwordChanged: 'Password changed',
+  autostart: 'Start with Windows', autostartHint: 'Tune opens after you sign in to your PC', tray: 'Keep playing after closing', trayHint: 'Tune stays as an icon next to the clock', resume: 'Remember the last track', resumeHint: 'Song, position and queue are back when you start Tune',
+  glow: 'Background brightness', glows: { dim: 'Dim', normal: 'Normal', bright: 'Bright' }, beams: 'Spotlights', beamsHint: 'Beams of light that open up with the bass', beamsOff: 'Off while “Reduce motion” is on',
+  size: 'Interface size', sizeHint: 'Text, covers and buttons', sizes: { small: 'Small', normal: 'Normal', large: 'Large' }, soundHint: 'Tempo, pitch, equalizer and reverb',
+  lyricsSize: 'Text size', lyricsShift: 'Timing', lyricsShiftHint: 'Plus shows the lines earlier, minus later',
+  barPlace: 'Bar position', barPlaceHint: 'Back to the top centre of the screen', barPlaced: 'The bar is back at the top centre',
+  mixes: 'Mixtapes on the home stage', mixesHint: 'New every day from what you listen to. Tune asks Apple for the genre of your artists.', mixAgainHint: 'Replaces all mixtapes right away', mixGo: 'Mix', mixingShort: 'Mixing …',
+  forget: 'Listening history', forgetHint: 'Recently played tracks and the numbers for your recap', forgetQuestion: 'Delete listening history?', forgetDetail: '“Recently played” and the numbers for your recap will be gone. Likes and playlists stay. This cannot be undone.', forgotten: 'Listening history deleted',
+  data: 'Data folder', dataHint: 'Library and settings on this PC', news: 'What’s new', newsHint: 'All versions and their changes', report: 'Report a problem', reportHint: 'On GitHub, you need an account there', githubHint: 'Source code, guides and questions',
   register: 'Create account', login: 'Sign in', logout: 'Sign out', toLogin: 'I already have an account', toRegister: 'Create a new account',
   registerHint: 'Your account only exists on this PC. Remember the password well, it cannot be reset.', registerKeeps: 'Your songs and playlists stay.', loginHint: 'Good to see you again.',
   accountName: 'Username', accountEmail: 'Email', accountPassword: 'Password', passwordHint: 'At least 8 characters', showPassword: 'Show password', hidePassword: 'Hide password',
@@ -137,6 +157,7 @@ const errors: Record<Language, Record<ErrorCode, string>> = {
     'bad-password': 'Das Passwort braucht mindestens 8 Zeichen.',
     'email-taken': 'Mit dieser E-Mail gibt es hier schon ein Konto. Melde dich damit an.',
     'wrong-login': 'E-Mail oder Passwort stimmt nicht.',
+    'wrong-password': 'Das bisherige Passwort stimmt nicht.',
     unknown: 'Das hat nicht geklappt. Versuch es noch einmal.',
   },
   en: {
@@ -154,6 +175,7 @@ const errors: Record<Language, Record<ErrorCode, string>> = {
     'bad-password': 'The password needs at least 8 characters.',
     'email-taken': 'There is already an account with this email here. Sign in with it.',
     'wrong-login': 'Email or password is wrong.',
+    'wrong-password': 'The current password is wrong.',
     unknown: 'That did not work. Try again.',
   },
 }
@@ -162,7 +184,7 @@ const all = { de, en }
 export type Texts = typeof de
 export const texts = (): Texts => all[useLibrary.getState().settings.language]
 export const errorText = (code: ErrorCode): string => errors[useLibrary.getState().settings.language][code]
-/** Beim Abspielen heisst `not-found` etwas anderes als beim Import */
+/** During playback `not-found` means something else than during import */
 export const playErrorText = (code: ErrorCode, goesOn: boolean): string => {
   const german = useLibrary.getState().settings.language === 'de'
   const text = code === 'not-found' ? (german ? 'Diesen Song gibt es auf YouTube nicht in passender Fassung.' : 'YouTube has no fitting version of this song.') : errorText(code)

@@ -8,25 +8,25 @@ export interface ArtistRef {
 }
 
 export interface Track {
-  /** `${source}:${ref}`, eindeutig in der ganzen App */
+  /** `${source}:${ref}`, unique across the app */
   id: string
   source: Source
-  /** YouTube-Video-ID, SoundCloud-Adresse, Datei-ID oder Spotify-ID */
+  /** YouTube video ID, SoundCloud address, file ID or Spotify ID */
   ref: string
   title: string
   artists: ArtistRef[]
   album?: { name: string; id?: string }
-  /** Sekunden, 0 = unbekannt */
+  /** Seconds, 0 = unknown */
   duration: number
   cover?: string
-  /** YouTube-Video-ID, sobald ein Spotify-Titel zugeordnet ist */
+  /** YouTube video ID once a Spotify track has been matched */
   match?: string
 }
 
 export type CollectionKind = 'playlist' | 'album' | 'artist'
 
 export interface Collection {
-  /** `yt:…` von YouTube Music, `own:…` eigene Playlist, `folder:…` Musikordner */
+  /** `yt:…` from YouTube Music, `own:…` own playlist, `folder:…` music folder */
   id: string
   kind: CollectionKind
   title: string
@@ -43,9 +43,9 @@ export interface OwnPlaylist {
   title: string
   tracks: Track[]
   createdAt: number
-  /** Quelle einer importierten Playlist, solange sie sich neue Titel holen soll */
+  /** Source of an imported playlist while it should fetch new tracks */
   link?: string
-  /** Alles, was die Quelle schon einmal geliefert hat. Was davon geloescht wurde, kommt nicht wieder. */
+  /** Everything the source has ever delivered. What was deleted from it does not come back. */
   known?: string[]
 }
 
@@ -53,13 +53,13 @@ export interface Heard { track: Track; plays: number; seconds: number }
 export interface YearStats { year: number; tracks: Heard[] }
 export interface SoundProfile { id: string; name: string; sound: Sound }
 
-/** Lied, Stelle und Warteschlange beim Schliessen */
+/** Song, position and queue on closing */
 export interface Session { tracks: Track[]; index: number; time: number; repeat: 'off' | 'all' | 'one'; shuffle: boolean; original: number[] }
 
-/** Playlists als Datei */
+/** Playlists as a file */
 export interface Backup { likes: Track[]; playlists: OwnPlaylist[] }
 
-/** Was Freunde bei Discord sehen. Zeiten in Millisekunden seit 1970. */
+/** What friends see on Discord. Times in milliseconds since 1970. */
 export interface Presence { title: string; artist: string; album?: string; cover?: string; start: number; end: number }
 export type DiscordState = 'off' | 'connected' | 'not-running' | 'bad-id'
 
@@ -67,11 +67,11 @@ export type Language = 'de' | 'en'
 
 export interface Sound {
   tempo: number
-  /** Halbtoene */
+  /** Semitones */
   pitch: number
-  /** Tempo und Tonhoehe gemeinsam, wie bei Vinyl */
+  /** Tempo and pitch together, like vinyl */
   linked: boolean
-  /** Tempo, Tonhoehe und Hall auch fuer die naechsten Titel */
+  /** Tempo, pitch and reverb for the next tracks too */
   keep: boolean
   reverb: boolean
   room: number
@@ -79,43 +79,60 @@ export interface Sound {
   gains: number[]
 }
 
-/** Uebergang zum naechsten Titel: `in` blendet nur ein, `fade` erst aus und dann ein, `cross` laesst beide zugleich laufen */
+/** Transition to the next track: `in` only fades in, `fade` out first and then in, `cross` plays both at once */
 export interface Blend { mode: 'off' | 'in' | 'fade' | 'cross'; seconds: number }
-/** Blende fuer einen Titelwechsel in Sekunden. `hold`: der alte Titel spielt weiter, bis der neue wirklich zu hoeren ist. */
+/** Fade for a track change in seconds. `hold`: the old track keeps playing until the new one can really be heard. */
 export interface Fade { out: number; in: number; hold: boolean }
 
-/** Was die kleine Leiste zeigt, solange das Fenster minimiert ist */
-export interface BarState { title: string; artist: string; cover?: string; playing: boolean; liked: boolean; canSkip: boolean; progress: number; language: Language; reduce: boolean; /** Stelle im Titel fuer die Lyrics */ time: number; rate: number }
+/** What the small bar shows while the window is minimised */
+export interface BarState { title: string; artist: string; cover?: string; playing: boolean; liked: boolean; canSkip: boolean; progress: number; language: Language; reduce: boolean; /** Position in the track for the lyrics */ time: number; rate: number }
 export type BarAction = 'toggle' | 'next' | 'previous' | 'like'
+
+export type Size = 'small' | 'normal' | 'large'
 
 export interface Settings {
   sound: Sound
   blend: Blend
-  /** Leiste beim Minimieren */
+  /** Bar while minimised */
   bar: boolean
-  /** Aktuelle Lyrics-Zeile in der Leiste */
+  /** Current lyrics line in the bar */
   barLyrics: boolean
-  /** Wohin die Leiste geschoben wurde. Aendert nur der Hauptprozess. */
+  /** Where the bar was dragged to. Only the main process changes this. */
   barAt: { x: number; y: number } | null
-  /** Gleiche Lautstaerke fuer alle Titel */
+  /** Same loudness for all tracks */
   level: boolean
-  /** Nach dem letzten Titel mit passenden Songs weiterspielen */
+  /** Keep playing matching songs after the last track */
   endless: boolean
   discord: boolean
-  /** Anwendungs-ID aus dem Discord-Entwicklerportal */
+  /** Application ID from the Discord developer portal */
   discordId: string
   language: Language
   reduceMotion: boolean
-  /** Dateiname im App-Ordner, gesetzt ueber den Bild-Dialog */
+  /** Bring back the last song and queue at startup */
+  resume: boolean
+  /** Closing the window keeps the music playing, Tune moves next to the clock */
+  tray: boolean
+  /** Size of the whole interface */
+  size: Size
+  /** Moving spotlights behind the stage while music plays */
+  beams: boolean
+  /** Brightness of the background */
+  glow: 'dim' | 'normal' | 'bright'
+  lyricsSize: Size
+  /** Seconds, positive shows the lyrics earlier */
+  lyricsShift: number
+  /** Build mixtapes every day. Off also stops the genre lookup. */
+  mixes: boolean
+  /** The user picked a background image, set through the image dialog */
   wallpaper: boolean
   folders: string[]
   volume: number
 }
 
-/** Automatisch zusammengestellte Playlist. `name` ist je nach Art Musikrichtung oder Kuenstler. */
+/** Playlist put together automatically. `name` is a genre or an artist, depending on the kind. */
 export interface Mix { id: string; kind: 'genre' | 'artist' | 'discover' | 'favourites'; name: string; tracks: Track[] }
 
-/** Eine neue Version, die auf GitHub liegt */
+/** A new version waiting on GitHub */
 export interface Update { version: string; step: 'ready' | 'loading' | 'installing' | 'failed'; percent: number }
 
 export interface Library {
@@ -126,9 +143,9 @@ export interface Library {
   history: Track[]
   profiles: SoundProfile[]
   stats: YearStats[]
-  /** Gemessene Lautheit je Titel in LUFS */
+  /** Measured loudness per track in LUFS */
   levels: Record<string, number>
-  /** Musikrichtung je Kuenstler, leer = unbekannt */
+  /** Genre per artist, empty = unknown */
   genres: Record<string, string>
   mixes: { day: string; items: Mix[] }
   settings: Settings
@@ -162,13 +179,13 @@ export interface SearchResult {
 export interface ImportResult {
   title: string
   tracks: Track[]
-  /** Spotify liefert ohne Konto hoechstens 100 Titel */
+  /** Without an account Spotify hands out 100 tracks at most */
   truncated: boolean
-  /** Titel, die sich nicht lesen liessen */
+  /** Tracks that could not be read */
   missing: number
 }
 
-export type ErrorCode = 'throttled' | 'offline' | 'unplayable' | 'not-found' | 'bad-link' | 'unsupported-link' | 'missing-file' | 'bad-file' | 'bad-backup' | 'bad-name' | 'bad-email' | 'bad-password' | 'email-taken' | 'wrong-login' | 'unknown'
+export type ErrorCode = 'throttled' | 'offline' | 'unplayable' | 'not-found' | 'bad-link' | 'unsupported-link' | 'missing-file' | 'bad-file' | 'bad-backup' | 'bad-name' | 'bad-email' | 'bad-password' | 'email-taken' | 'wrong-login' | 'wrong-password' | 'unknown'
 
 export type Result<T> = { ok: true; value: T } | { ok: false; code: ErrorCode }
 
@@ -181,16 +198,16 @@ export type PlayerEvent =
   | { type: 'error'; key: number; code: ErrorCode }
   | { type: 'media'; action: 'play' | 'pause' | 'next' | 'previous' }
   | { type: 'media-seek'; time: number }
-  /** Der Einschlaf-Timer ist abgelaufen */
+  /** The sleep timer has run out */
   | { type: 'sleep' }
 
 export type PlayerSource = { kind: 'youtube'; id: string } | { kind: 'soundcloud'; url: string } | { kind: 'file'; url: string }
 
 export type PlayerCommand =
   | { type: 'load'; key: number; source: PlayerSource; meta: { title: string; artist: string; album: string; cover?: string }; volume: number; paused: boolean; at: number; fade: number; level: number }
-  /** Macht Platz fuer den naechsten Titel */
+  /** Makes room for the next track */
   | ({ type: 'leave' } & Fade)
-  /** `tail`: jeder Titel klingt am Ende so lange aus. `two`: der zweite YouTube-Player wird gebraucht. */
+  /** `tail`: every track fades out this long at its end. `two`: the second YouTube player is needed. */
   | { type: 'blend'; tail: number; two: boolean }
   | { type: 'play' }
   | { type: 'pause' }
@@ -198,9 +215,9 @@ export type PlayerCommand =
   | { type: 'seek'; time: number }
   | { type: 'volume'; volume: number }
   | { type: 'rate'; rate: number; linked: boolean }
-  /** Ausgleich fuer laute und leise Titel, als Faktor */
+  /** Levelling for loud and quiet tracks, as a factor */
   | { type: 'level'; key: number; level: number }
-  /** Sekunden bis zum Ausschalten, 0 bricht ab */
+  /** Seconds until switching off, 0 cancels */
   | { type: 'sleep'; seconds: number }
 
 export interface Found {
@@ -213,14 +230,22 @@ export interface KulisseApi {
     state(): Promise<AccountState>
     register(email: string, password: string, name: string): Promise<Result<null>>
     login(email: string, password: string): Promise<Result<null>>
-    /** Sichert alles und laedt die Oberflaeche neu */
+    /** Saves everything and reloads the interface */
     logout(): Promise<Result<null>>
+    password(old: string, next: string): Promise<Result<null>>
+  }
+  system: {
+    /** `null`: this system cannot do it */
+    autostart(): Promise<Result<boolean | null>>
+    setAutostart(on: boolean): Promise<Result<null>>
+    /** Shows the folder with library and settings */
+    openData(): Promise<Result<null>>
   }
   update: {
     state(): Promise<{ current: string; next: Update | null }>
-    /** `false`: GitHub ist nicht erreichbar */
+    /** `false`: GitHub cannot be reached */
     check(): Promise<Result<boolean>>
-    /** Laedt, installiert und startet Tune neu */
+    /** Downloads, installs and restarts Tune */
     run(): Promise<Result<null>>
     onChange(listener: (update: Update | null) => void): () => void
   }
@@ -229,7 +254,7 @@ export interface KulisseApi {
     collection(id: string): Promise<Result<CollectionDetail>>
     home(): Promise<Result<Collection[]>>
     related(track: Track): Promise<Result<Track[]>>
-    /** Leer, wenn die Musikrichtung unbekannt ist */
+    /** Empty if the genre is unknown */
     genre(artist: string): Promise<Result<string>>
   }
   importLink(url: string): Promise<Result<ImportResult>>
@@ -238,7 +263,7 @@ export interface KulisseApi {
   library: {
     load(): Promise<Library>
     save(library: Library): Promise<Result<null>>
-    /** Vor dem Schliessen: letzten Stand sichern */
+    /** Before closing: save the latest state */
     onFlush(run: () => Promise<void>): void
   }
   session: {
@@ -246,12 +271,12 @@ export interface KulisseApi {
     save(session: Session): Promise<Result<null>>
   }
   backup: {
-    /** Ohne `id` alle Playlists und die Lieblingssongs. `false`: abgebrochen. */
+    /** Without `id` all playlists and the liked songs. `false`: cancelled. */
     save(id?: string): Promise<Result<boolean>>
     open(): Promise<Result<Backup | null>>
   }
   discord: {
-    /** Leere `id` trennt die Verbindung */
+    /** An empty `id` disconnects */
     show(id: string, presence: Presence | null): Promise<Result<DiscordState>>
   }
   local: {
@@ -263,20 +288,22 @@ export interface KulisseApi {
     clear(): Promise<Result<null>>
   }
   player: {
-    /** Bei Spotify-Titeln kommt der gefundene YouTube-Song zurueck */
+    /** For Spotify tracks the matching YouTube song comes back */
     load(track: Track, key: number, volume: number, fade: Fade, level: number): Promise<Result<Found>>
-    /** Sucht den Song schon vor dem Titelwechsel */
+    /** Looks for the song before the track changes */
     find(track: Track): Promise<Result<Found>>
     command(command: Exclude<PlayerCommand, { type: 'load' | 'leave' }>): void
     onEvent(listener: (event: PlayerEvent) => void): () => void
   }
   sound: {
-    /** Hoert den eigenen Player mit. `mute` schaltet dabei sein Original stumm. */
+    /** Listens to the own player. `mute` silences its original. */
     tap(mute: boolean): Promise<Result<null>>
   }
   bar: {
     show(state: BarState | null): void
     lyrics(lines: LyricLine[] | null): void
+    /** Back to the top centre of the screen */
+    reset(): Promise<Result<null>>
     onAction(listener: (action: BarAction) => void): () => void
   }
   window: {

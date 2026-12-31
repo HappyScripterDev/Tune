@@ -6,8 +6,9 @@ import { useLibrary } from '../state/library'
 import { useCurrent, usePlayer } from '../state/player'
 import { useUi } from '../state/ui'
 
-/** Ohne Musik: Petrol, Pflaume, Nachtblau, Rost */
+/** Without music: petrol, plum, midnight blue, rust */
 const REST = ['hsl(196 52% 21%)', 'hsl(322 34% 20%)', 'hsl(226 46% 21%)', 'hsl(16 48% 20%)']
+const GLOW = { dim: 0.55, normal: 1, bright: 1.35 }
 const SPOTS = [
   { x: 78, y: 12, dx: -14, dy: 10, t: 52 }, { x: 18, y: 88, dx: 12, dy: -9, t: 64 },
   { x: 96, y: 92, dx: -10, dy: -14, t: 43 }, { x: 34, y: 4, dx: 16, dy: 12, t: 70 },
@@ -21,7 +22,7 @@ const Light = memo(({ colors }: { colors: string[] }) => (
   </>
 ))
 
-/** Scheinwerfer von oben, die mit dem Bass aufgehen */
+/** Spotlights from above that open up with the bass */
 function Beams({ color }: { color: string }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -29,7 +30,7 @@ function Beams({ color }: { color: string }) {
     let level = 0
     const tick = (): void => {
       const now = bass()
-      // Schnell hell, langsam dunkel, wie eine Lampe
+      // Quick to brighten, slow to dim, like a lamp
       level += (now - level) * (now > level ? 0.35 : 0.06)
       const el = box.current
       if (el) {
@@ -55,16 +56,16 @@ export function Background() {
   const looking = useUi((s) => s.hoverCover)
   const visible = useUi((s) => s.visible)
   const reduce = useReduce()
-  const wallpaper = useLibrary((s) => s.settings.wallpaper)
+  const { wallpaper, beams, glow } = useLibrary((s) => s.settings)
   const cover = playing ?? (idle ? looking : undefined)
   const { value } = useLoad(cover ?? null, () => window.kulisse.palette(cover!))
   const colors = value?.length ? value : cover ? undefined : REST
   const [shown, id] = useKept(colors)
-  // Dieselbe Lampe beleuchtet auch den Rahmen der Steuerung
+  // The same lamp also lights the frame of the controls
   useEffect(() => document.documentElement.style.setProperty('--lamp', shown[0]!), [shown])
 
   return (
-    <div aria-hidden className={`fixed inset-0 overflow-hidden bg-ground ${visible ? '' : 'still'}`}>
+    <div aria-hidden className={`fixed inset-0 overflow-hidden bg-ground ${visible ? '' : 'still'}`} style={{ '--glow': GLOW[glow] } as CSSProperties}>
       {wallpaper ? (
         <img src="kulisse://media/wallpaper" alt="" className="size-full object-cover" />
       ) : (
@@ -79,13 +80,13 @@ export function Background() {
           )}
         </AnimatePresence>
       )}
-      {!reduce && visible && playing && <Beams color={shown[0]!} />}
+      {beams && !reduce && visible && playing && <Beams color={shown[0]!} />}
       <div className={`absolute inset-0 ${wallpaper ? 'bg-[linear-gradient(to_bottom,rgb(11_12_15/.74),rgb(11_12_15/.68)_40%,rgb(11_12_15/.85))]' : 'vignette'}`} />
     </div>
   )
 }
 
-/** Haelt die alten Farben, bis die neuen da sind, sonst blitzt der Grund auf. */
+/** Keeps the old colours until the new ones are there, otherwise the ground flashes. */
 let kept = REST
 function useKept(colors: string[] | undefined): [string[], string] {
   if (colors) kept = colors

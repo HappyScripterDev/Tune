@@ -3,7 +3,7 @@ import type { Track } from './types'
 export const plain = (s: string): string =>
   s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[([](feat|ft|featuring|with)\b[^)\]]*[)\]]/gu, ' ').replace(/\b(feat|ft|featuring)\b\.?.*$/u, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
-/** Fassungen, die man nicht untergeschoben bekommen will */
+/** Versions nobody wants to be handed by mistake */
 const VERSIONS = ['remix', 'live', 'cover', 'karaoke', 'instrumental', 'acoustic', 'sped up', 'slowed', 'nightcore', '8d', 'edit']
 const versions = (s: string): string => VERSIONS.filter((v) => new RegExp(`\\b${v}\\b`, 'i').test(s)).join()
 
@@ -17,7 +17,7 @@ const overlap = (a: Set<string>, b: Set<string>): number => {
 
 type Wanted = Pick<Track, 'title' | 'artists' | 'duration'>
 
-/** 0 = falsch, 1 = sicher derselbe Song */
+/** 0 = wrong, 1 = certainly the same song */
 export function similarity(wanted: Wanted, found: Wanted): number {
   if (versions(wanted.title) !== versions(found.title)) return 0
   const title = plain(wanted.title) === plain(found.title) ? 1 : overlap(words(wanted.title), words(found.title))

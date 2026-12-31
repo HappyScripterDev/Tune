@@ -41,7 +41,7 @@ const Dotted = ({ on, children }: { on: boolean; children: ReactNode }) => (
   <span className="relative grid place-items-center">{children}{on && <span className="absolute -bottom-2 size-1 rounded-full bg-ink" />}</span>
 )
 
-/** Fuer Mini-Player und Wiedergabe gemeinsam */
+/** Shared by the mini player and the now playing view */
 let loud = 0.7
 export function Volume() {
   const t = useT()

@@ -1,12 +1,12 @@
 import type { Collection, CollectionDetail, SearchKind, SearchResult, Track } from '@shared/types'
 
-/** Alles, was die App von einem Musikkatalog braucht. Zum Austauschen nur diese Schnittstelle neu bauen. */
+/** Everything the app needs from a music catalogue. To swap the source, implement this interface. */
 export interface MusicSource {
   search(query: string, kind: SearchKind): Promise<SearchResult>
   collection(id: string): Promise<CollectionDetail>
   home(): Promise<Collection[]>
   related(videoId: string): Promise<Track[]>
   track(videoId: string): Promise<Track>
-  /** Andere Videos desselben Songs, falls eines gesperrt ist */
+  /** Other videos of the same song in case one is blocked */
   alternatives(track: Track): Promise<Track[]>
 }

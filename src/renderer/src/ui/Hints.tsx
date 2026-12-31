@@ -7,7 +7,7 @@ const Key = ({ children }: { children: ReactNode }) => (
   <kbd className="num grid h-6 min-w-8 place-items-center rounded-full border-[1.5px] border-current px-2 text-[max(13px,calc(var(--u)*13))] leading-none">{children}</kbd>
 )
 
-/** Rechts unten: zeigt die Tasten und ist zugleich anklickbar. */
+/** Bottom right: shows the keys and can be clicked too. */
 export function Hints({ action }: { action?: string }) {
   const t = useT()
   const canBack = useUi((s) => s.routes.length > 1)

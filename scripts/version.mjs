@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-/** Die Version aus package.json, solange sie neuer ist als die letzte Veroeffentlichung. Sonst eins weiter. */
+/** The version from package.json while it is newer than the last release. Otherwise one step up. */
 export function nextVersion(wanted, last) {
   const [a, b] = [wanted, last.replace(/^v/, '')].map((v) => v.split('.').map(Number))
   const newer = a.map((n, i) => n - b[i]).find((d) => d !== 0) > 0

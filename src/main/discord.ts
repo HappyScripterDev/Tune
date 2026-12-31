@@ -1,14 +1,18 @@
 import { randomUUID } from 'node:crypto'
 import { connect, type Socket } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { DiscordState, Presence } from '@shared/types'
 
-const PIPES = Array.from({ length: 10 }, (_, i) => `\\\\?\\pipe\\discord-ipc-${i}`)
+/** On Linux Discord may also come as Flatpak or Snap, which put the socket one folder deeper */
+const FOLDERS = ['', 'app/com.discordapp.Discord', 'snap.discord'].map((f) => join(process.env.XDG_RUNTIME_DIR ?? tmpdir(), f))
+const PIPES = Array.from({ length: 10 }, (_, i) => `discord-ipc-${i}`).flatMap((name) => (process.platform === 'win32' ? [`\\\\?\\pipe\\${name}`] : FOLDERS.map((f) => join(f, name))))
 const enum Op { Hello, Frame, Close, Ping, Pong }
 
-/** Discord verlangt 2 bis 128 Zeichen */
+/** Discord wants 2 to 128 characters */
 const text = (s: string): string => s.slice(0, 128).padEnd(2, '\u200b')
 
-/** Spricht mit dem laufenden Discord auf diesem PC, ohne Konto und ohne Passwort:
+/** Talks to the Discord running on this PC, without account or password:
  *  https://docs.discord.com/developers/topics/rpc#setactivity */
 export class Discord {
   private socket: Socket | undefined
@@ -89,7 +93,7 @@ export class Discord {
           } else if (data.evt === 'ERROR') console.error('Discord', data.data?.message)
         }
       })
-      // Discord wurde beendet: der naechste Titel versucht es neu
+      // Discord was closed: the next track tries again
       socket.on('error', () => {})
       socket.on('close', () => {
         clearTimeout(timer)

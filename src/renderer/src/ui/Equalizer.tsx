@@ -8,7 +8,7 @@ const x = (i: number): number => ((i + 0.5) / BANDS.length) * W
 const y = (db: number): number => H / 2 - (db / GAIN) * (H / 2 - 12)
 const name = (f: number): string => (f >= 1000 ? `${f / 1000}k` : String(f))
 
-/** Kurve zum Anfassen: jeder Punkt ist ein Band */
+/** A curve to grab: every dot is one band */
 export function Equalizer({ gains, on, onChange }: { gains: number[]; on: boolean; onChange(gains: number[]): void }) {
   const t = useT()
   const line = useMemo(() => Array.from({ length: 101 }, (_, i) => {

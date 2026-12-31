@@ -32,7 +32,7 @@ const show = (route: Route): ReactNode => {
   }
 }
 
-/** Schaerfe ziehen wie bei einer Kamera: das Alte verschwimmt, das Neue wird scharf. */
+/** Pulling focus like a camera: the old blurs, the new sharpens. */
 const FOCUS = {
   initial: { opacity: 0, filter: 'blur(14px)' },
   animate: { opacity: 1, filter: 'blur(0px)', transition: { duration: 0.3, delay: 0.05, ease: [0.23, 1, 0.32, 1] as const }, transitionEnd: { filter: 'none' } },
@@ -41,7 +41,7 @@ const FOCUS = {
 const CUT = { initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.16 } }, exit: { opacity: 0, transition: { duration: 0.12 } } }
 
 let heroAt: DOMRect | undefined
-/** Blendet Ansichten ueber und laesst das grosse Cover von seinem alten an seinen neuen Platz wandern. */
+/** Crossfades views and lets the big cover travel from its old place to its new one. */
 function Scene({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const reduce = useReduce()
@@ -65,12 +65,12 @@ function Scene({ children }: { children: ReactNode }) {
   return <motion.div ref={ref} inert={!present} className="absolute inset-0" {...(reduce ? CUT : FOCUS)}>{children}</motion.div>
 }
 
-/** Vor dem Wechsel merken, wo das Cover steht. Im DOM ist noch die alte Ansicht. */
+/** Remember where the cover is before the change. The DOM still holds the old view. */
 useUi.subscribe((now, before) => {
   if (now.routes !== before.routes) heroAt = [...document.querySelectorAll('[data-hero]')].at(-1)?.getBoundingClientRect()
 })
 
-/** Nach einem Mausklick soll Enter wieder die Auswahl oeffnen, nicht den zuletzt geklickten Knopf. */
+/** After a mouse click Enter should open the selection again, not the last clicked button. */
 function releaseFocus(e: MouseEvent): void {
   const button = (e.target as HTMLElement).closest('button')
   if (e.detail === 0 || !button || button !== document.activeElement) return
@@ -84,7 +84,7 @@ function onKey(e: KeyboardEvent): void {
   if (ui.menu || ui.dialog) return
   if (ui.sound && e.key === 'Escape') return ui.set({ sound: false })
   const el = e.target as HTMLElement
-  const typing = el instanceof HTMLInputElement && el.type === 'text'
+  const typing = el instanceof HTMLInputElement && el.type !== 'range'
   const slider = el instanceof HTMLInputElement && el.type === 'range'
   const p = usePlayer.getState()
   const key = e.key

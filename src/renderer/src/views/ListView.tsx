@@ -12,7 +12,7 @@ import { Hints } from '../ui/Hints'
 import { type ListData, useList } from './lists'
 import { type Row, Rows } from './Rows'
 
-/** Aufbau aus der Referenz: Titel rechtsbuendig ueber der Liste, grosses Cover rechts */
+/** Layout: titles right-aligned above the list, big cover on the right */
 export function ListFrame({ head, tools, cover, children, action, note }: { head: ReactNode; tools?: ReactNode; cover: ReactNode; children?: ReactNode; action?: string; note?: ReactNode }) {
   const playing = usePlayer((s) => s.queue.index >= 0)
   return (
@@ -56,7 +56,7 @@ export function ListView({ id, hint }: { id: string; hint: { title?: string; cov
 
   useEffect(() => {
     if (isQueue && queue.index >= 0) useUi.getState().select(id, queue.index)
-    // Nur beim Oeffnen zum laufenden Titel springen
+    // Only jump to the current track when opening
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

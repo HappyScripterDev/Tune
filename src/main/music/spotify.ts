@@ -6,7 +6,7 @@ const LIMIT = 100
 
 interface Item { uri?: string; title?: string; subtitle?: string; duration?: number }
 
-/** Liest die oeffentliche Einbettungsseite. Mehr als 100 Titel zeigt Spotify dort nicht. */
+/** Reads the public embed page. Spotify shows no more than 100 tracks there. */
 export async function importSpotify(kind: 'playlist' | 'album' | 'track', id: string): Promise<ImportResult> {
   const res = await request(`https://open.spotify.com/embed/${kind}/${id}`)
   if (!res.ok) throw new AppError('not-found')
@@ -34,7 +34,7 @@ export function parseEmbed(html: string, kind: 'playlist' | 'album' | 'track'): 
       id: `spotify:${ref}`, source: 'spotify', ref, title: item.title,
       artists: (item.subtitle ?? '').split(/,\s*/).filter(Boolean).map((name) => ({ name: name.replaceAll('\u00a0', ' ') })),
       duration: Math.round((item.duration ?? 0) / 1000),
-      // In Playlists gehoert das Bild zur Playlist, nicht zum Song. Das richtige Cover kommt beim ersten Abspielen.
+      // In playlists the image belongs to the playlist, not the song. The right cover arrives on first play.
       ...(cover && kind !== 'playlist' ? { cover } : {}),
       ...(kind === 'album' ? { album: { name: entity.name } } : {}),
     }]

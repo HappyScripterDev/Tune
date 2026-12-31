@@ -6,7 +6,7 @@ interface Props { label: string; value: number; min: number; max: number; step: 
 
 const GAP = 9
 
-/** Einstellrad: die Skala wandert unter einem festen Zeiger. Ziehen, Mausrad, Pfeiltasten, Doppelklick setzt zurueck. */
+/** Dial: the scale moves under a fixed pointer. Drag, wheel, arrow keys, double click resets. */
 export function Ruler({ label, value, min, max, step, neutral, format, onChange, disabled }: Props) {
   const t = useT()
   const drag = useRef<{ x: number; from: number } | undefined>(undefined)

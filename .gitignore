@@ -1,12 +1,12 @@
 node_modules
 out
 dist
-# Vorlagenbilder aus fremden Videos, nur zum Vergleichen auf diesem PC
+# Reference images from other people's videos, only for comparing on this PC
 referenz
 *.log
 .env*
-# Notizen zu Planung und Gestaltung
+# Planning and design notes
 PLAN.md
 DESIGN.md
-# Bildschirmfotos zeigen die eigene Musik
+# Screenshots that show personal music
 *-vorschau.png

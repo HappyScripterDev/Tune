@@ -1,7 +1,7 @@
 import { current, emptyQueue, type Queue } from './queue'
 import type { Session } from './types'
 
-/** Der Stand beim Schliessen. Schluessel gelten nur in einem Lauf, darum werden daraus Stellen in der Liste. */
+/** The state on closing. Keys only hold within one run, so they become positions in the list. */
 export function pack(queue: Queue, time: number): Session {
   const at = new Map(queue.items.map((item, i) => [item.key, i]))
   return {

@@ -5,7 +5,7 @@ import { type Account, accountProblem, cleanEmail, cleanName, PASSWORD } from '@
 import { AppError } from './errors'
 import { patiently } from './store'
 
-/** `folder`: Unterordner mit der Bibliothek. Leer beim ersten Konto, damit alles bleibt, was vor den Konten da war. */
+/** `folder`: subfolder with the library. Empty for the first account, so everything from before accounts existed stays. */
 interface Entry extends Account { salt: string; hash: string; folder: string }
 
 const hashOf = (password: string, salt: string): Promise<Buffer> => new Promise((done, fail) =>
@@ -14,7 +14,7 @@ const hashOf = (password: string, salt: string): Promise<Buffer> => new Promise(
 const isEntry = (v: Partial<Entry> | null): v is Entry =>
   !!v && !!cleanEmail(v.email) && !!cleanName(v.name) && /^[a-f0-9]{32}$/.test(v.salt ?? '') && /^[a-f0-9]{128}$/.test(v.hash ?? '') && /^(konten\/[a-f0-9]{16})?$/.test(v.folder ?? '-')
 
-/** Konten nur auf diesem PC. Trennt Bibliotheken voneinander, verschluesselt sie aber nicht. */
+/** Accounts on this PC only. They keep libraries apart but do not encrypt them. */
 export class Accounts {
   private entries: Entry[] = []
   private active: Entry | undefined
@@ -67,10 +67,21 @@ export class Accounts {
     if (typeof password !== 'string' || password.length > PASSWORD.max) throw new AppError('wrong-login')
     const mail = cleanEmail(email)
     const entry = this.entries.find((e) => e.email === mail)
-    // Auch ohne Treffer rechnen, sonst verraet die Dauer, welche Adressen es gibt
+    // Do the math even without a match, otherwise the timing tells which addresses exist
     const hash = await hashOf(password, entry?.salt ?? '00'.repeat(16))
     if (!entry || !timingSafeEqual(hash, Buffer.from(entry.hash, 'hex'))) throw new AppError('wrong-login')
     await this.save(this.entries, entry)
+  }
+
+  async changePassword(old: unknown, next: unknown): Promise<void> {
+    const me = this.active
+    if (!me) throw new AppError('unknown')
+    const known = await hashOf(typeof old === 'string' ? old.slice(0, PASSWORD.max) : '', me.salt)
+    if (!timingSafeEqual(known, Buffer.from(me.hash, 'hex'))) throw new AppError('wrong-password')
+    if (accountProblem(me.email, next, me.name)) throw new AppError('bad-password')
+    const salt = randomBytes(16).toString('hex')
+    const entry = { ...me, salt, hash: (await hashOf(next as string, salt)).toString('hex') }
+    await this.save(this.entries.map((e) => (e.email === me.email ? entry : e)), entry)
   }
 
   logout(): Promise<void> {

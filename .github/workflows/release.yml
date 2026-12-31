@@ -1,35 +1,41 @@
-# Jeder Push auf main mit geaendertem Programm wird automatisch ein Update fuer alle.
-name: Update veröffentlichen
+# Every push to main that changes the app becomes an update for everyone.
+name: Release
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'build/**', 'package.json', 'package-lock.json', '.github/workflows/release.yml']
+    paths: ['src/**', 'build/**', 'package.json', 'package-lock.json', '.github/workflows/release.yml', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:
   contents: write
 concurrency: release
-# Auf Windows waere sonst PowerShell der Standard, dort ist $VERSION leer
-defaults:
-  run: { shell: bash }
 jobs:
-  release:
-    runs-on: windows-latest
-    timeout-minutes: 30
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.VERSION }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24, cache: npm }
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      # Ist die Version aus package.json schon veroeffentlicht, zaehlt der Ablauf selbst weiter
-      - name: Version bestimmen
+      # If the version in package.json is already out, the workflow counts one up by itself
+      - id: next
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           last=$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName // "v0.0.0"')
-          node scripts/version.mjs "$last" >> "$GITHUB_ENV"
-      - run: npm version "$VERSION" --no-git-tag-version --allow-same-version
-      - run: npm run installer -- --publish never
-      # gh legt erst einen Entwurf an und veroeffentlicht ihn, wenn alle Dateien oben sind
-      - env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "v$VERSION" "dist/Tune-Setup-$VERSION.exe" "dist/Tune-Setup-$VERSION.exe.blockmap" dist/latest.yml --target "$GITHUB_SHA" --title "Tune $VERSION" --generate-notes --latest
+          node scripts/version.mjs "$last" >> "$GITHUB_OUTPUT"
+  build:
+    needs: version
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+  publish:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      # gh creates a draft first and only publishes it once every file is up
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          test -f files/latest.yml && test -f files/latest-linux.yml
+          gh release create "v$VERSION" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Tune $VERSION" --generate-notes --latest

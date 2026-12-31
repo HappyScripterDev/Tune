@@ -17,7 +17,7 @@ const opened = async (dir: string) => {
   return store.library
 }
 
-test('Titel werden geprueft und gefaehrliche Werte verworfen', () => {
+test('tracks are checked and dangerous values dropped', () => {
   expect(cleanTrack(track)?.id).toBe('youtube:ZqSlV5LmrTg')
   expect(cleanTrack({ ...track, ref: '../../etc' })).toBeNull()
   expect(cleanTrack({ ...track, source: 'constructor' })).toBeNull()
@@ -27,7 +27,7 @@ test('Titel werden geprueft und gefaehrliche Werte verworfen', () => {
   expect(cleanLibrary('kaputt').playlists).toEqual([])
 })
 
-test('Bibliothek uebersteht Neustart und beschaedigte Datei', async () => {
+test('the library survives a restart and a damaged file', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'kulisse-'))
   const store = new Store(dir, 'en')
   await store.open('')
@@ -42,7 +42,7 @@ test('Bibliothek uebersteht Neustart und beschaedigte Datei', async () => {
   expect(await readFile(join(dir, kept!), 'utf8')).toBe('{"likes":[{')
 })
 
-test('Farben bleiben dunkel und sind immer vier', () => {
+test('colours stay dark and there are always four', () => {
   const white = new Uint8Array(400).fill(255)
   const red = Uint8Array.from({ length: 400 }, (_, i) => [0, 0, 255, 255][i % 4]!)
   const green = Uint8Array.from({ length: 400 }, (_, i) => [0, 255, 0, 255][i % 4]!)
@@ -58,13 +58,13 @@ test('Farben bleiben dunkel und sind immer vier', () => {
   expect(extractPalette(new Uint8Array())).toEqual([])
 })
 
-test('Meldungen aus dem Player-Fenster werden geprueft', () => {
+test('messages from the player window are checked', () => {
   expect(cleanPlayerEvent({ type: 'time', key: 1, time: 3, duration: 9, extra: 'x' })).toEqual({ type: 'time', key: 1, time: 3, duration: 9 })
   for (const bad of [null, { type: 'time', key: 1, time: Number.NaN, duration: 9 }, { type: 'state', key: 1, state: 'boese' }, { type: 'ended', key: 'x' }, { type: 'media', action: 'quit' }, { type: 'fremd', key: 1 }])
     expect(cleanPlayerEvent(bad)).toBeNull()
 })
 
-test('Musikordner: Unterordner, fremde Dateien, fehlender Ordner', async () => {
+test('music folder: subfolders, foreign files, missing folder', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'kulisse-'))
   await mkdir(join(dir, 'a', 'b'), { recursive: true })
   await Promise.all([writeFile(join(dir, 'a', 'b', 'x.mp3'), 'kaputt'), writeFile(join(dir, 'text.txt'), '')])

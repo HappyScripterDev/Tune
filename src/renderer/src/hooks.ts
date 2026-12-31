@@ -1,23 +1,27 @@
-import type { ErrorCode, Result } from '@shared/types'
+import type { ErrorCode, Result, Size } from '@shared/types'
 import { useIsPresent } from 'framer-motion'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLibrary } from './state/library'
 import { type Nav, nav, useUi } from './state/ui'
 
-/** Buehnenmass: 1 bei 1280 x 720, zwischen 0,85 und 1,5 */
+const FACTOR: Record<Size, number> = { small: 0.86, normal: 1, large: 1.12 }
+
+/** Stage unit: 1 at 1280 x 720, times the chosen interface size */
 export function useScale(): { u: number; height: number } {
-  const read = () => ({ u: Math.min(1.5, Math.max(0.85, Math.min(innerHeight / 720, innerWidth / 1280))), height: innerHeight })
-  const [size, setSize] = useState(read)
+  const factor = FACTOR[useLibrary((s) => s.settings.size)]
+  const read = () => ({ fit: Math.min(innerHeight / 720, innerWidth / 1280), height: innerHeight })
+  const [{ fit, height }, setSize] = useState(read)
+  const u = Math.min(1.5 * factor, Math.max(0.85, fit * factor))
   useEffect(() => {
     const on = (): void => setSize(read())
     addEventListener('resize', on)
     return () => removeEventListener('resize', on)
   }, [])
-  useLayoutEffect(() => document.documentElement.style.setProperty('--u', `${size.u}px`), [size.u])
-  return size
+  useLayoutEffect(() => document.documentElement.style.setProperty('--u', `${u}px`), [u])
+  return { u, height }
 }
 
-/** Form und Sprache des Fensters, gilt auch vor der Anmeldung */
+/** Shape and language of the window, also before sign-in */
 export function useFrame(): void {
   const square = useUi((s) => s.maximized || s.fullscreen)
   const language = useLibrary((s) => s.settings.language)
@@ -26,13 +30,13 @@ export function useFrame(): void {
   useEffect(() => window.kulisse.window.onMaximized((maximized) => useUi.getState().set({ maximized })), [])
 }
 
-/** Nur der Schalter in Tune zaehlt, so gewollt: Windows hat Animationen hier aus, Tune soll sie trotzdem zeigen. */
+/** Only Tune's own switch counts, on purpose: people who turn off system animations still get to choose here. */
 export const useReduce = (): boolean => useLibrary((s) => s.settings.reduceMotion)
 
 export function useNav(value: Nav): void {
   const latest = useRef(value)
   latest.current = value
-  // Beim schnellen Zurueck wird die alte Ansicht wiederverwendet und muss sich neu anmelden
+  // Going back quickly reuses the old view, which then has to register again
   const present = useIsPresent()
   useEffect(() => {
     if (!present) return
@@ -46,7 +50,7 @@ export function useNav(value: Nav): void {
 
 export interface Load<T> { value?: T; error?: ErrorCode; retry(): void }
 
-/** Laedt neu, sobald sich `key` aendert. `null` laedt nichts. */
+/** Loads again as soon as `key` changes. `null` loads nothing. */
 export function useLoad<T>(key: string | null, load: () => Promise<Result<T>>): Load<T> {
   const [state, setState] = useState<{ key: string | null; value?: T; error?: ErrorCode }>({ key: null })
   const [round, setRound] = useState(0)
@@ -65,7 +69,7 @@ export function useLoad<T>(key: string | null, load: () => Promise<Result<T>>): 
   return state.key === key ? { value: state.value, error: state.error, retry } : { retry }
 }
 
-/** Ein Rasten des Mausrads ist ein Schritt, Touchpads sammeln kleine Wege. */
+/** One notch of the wheel is one step, touchpads add up small distances. */
 export function useWheel(step: (by: number) => void): (event: { deltaY: number }) => void {
   const sum = useRef(0)
   return ({ deltaY }) => {

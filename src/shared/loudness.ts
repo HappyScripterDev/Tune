@@ -1,20 +1,20 @@
 import type { Source } from './types'
 
-/** Dorthin bringt YouTube laute Lieder von sich aus, der Rest zieht nach */
+/** YouTube brings loud songs here by itself, the rest follows */
 const TARGET = -14
-/** Solange nichts gemessen ist. SoundCloud und Dateien sind meist lauter gemastert. */
+/** Until something has been measured. SoundCloud and files are usually mastered louder. */
 const GUESS: Record<Source, number> = { youtube: -14, spotify: -14, soundcloud: -11, local: -11 }
-/** So viele Messungen wiegt die Schaetzung, damit ein leises Intro nicht hochgezogen wird */
+/** The estimate weighs as much as this many measurements, so a quiet intro does not get pulled up */
 const TRUST = 25
 export const BLOCK = 0.4
-/** Ab 40 Sekunden gilt ein Titel als gemessen */
+/** A track counts as measured after 40 seconds */
 export const ENOUGH = 100
 
 const toLufs = (power: number): number => -0.691 + 10 * Math.log10(power)
 const toPower = (lufs: number): number => 10 ** ((lufs + 0.691) / 10)
 const SILENT = toPower(-70)
 
-/** Lautheit nach ITU-R BS.1770: Stille und sehr leise Stellen zaehlen nicht mit. Bekommt gefilterte Leistungen je Block. */
+/** Loudness after ITU-R BS.1770: silence and very quiet parts do not count. Takes filtered power per block. */
 export class Loudness {
   private readonly blocks: number[] = []
   add(power: number): void {
@@ -34,5 +34,5 @@ export class Loudness {
   }
 }
 export const guess = (source: Source): number => GUESS[source]
-/** Leiser geht viel, lauter nur etwas: ein Fluestern soll kein Rockkonzert werden */
+/** Quieter goes far, louder only a little: a whisper should not turn into a rock concert */
 export const levelFor = (lufs: number): number => 10 ** (Math.min(6, Math.max(-12, TARGET - lufs)) / 20)

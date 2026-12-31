@@ -3,7 +3,7 @@ import { cleanTrack } from '@shared/validate'
 import { AppError } from '../errors'
 import { request } from '../http'
 
-/** So liefert das offizielle Widget seine Titel, bei langen Listen nur die ersten vollstaendig. */
+/** This is how the official widget hands out its tracks. In long lists only the first ones are complete. */
 export interface WidgetSound { id?: number; title?: string; duration?: number; permalink_url?: string; artwork_url?: string | null; user?: { username?: string; avatar_url?: string } }
 
 interface OEmbed { title?: string; author_name?: string; thumbnail_url?: string }

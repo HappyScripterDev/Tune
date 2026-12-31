@@ -20,10 +20,10 @@ export const luminance = ({ h, s, l }: Hsl): number => {
   return 0.2126 * channel(0) + 0.7152 * channel(8) + 0.0722 * channel(4)
 }
 
-/** Bis zu dieser Leuchtdichte hat auch abgeblendeter Text noch 4,5:1 */
+/** Up to this luminance even dimmed text still has 4.5:1 */
 export const MAX_LUMINANCE = 0.05
 
-/** Vier dunkle Farben aus einem Bild (BGRA), die haeufigste zuerst. */
+/** Four dark colours from an image (BGRA), the most frequent first. */
 export function extractPalette(bgra: Uint8Array): string[] {
   const bins = new Map<string, { weight: number; h: number; s: number; l: number; n: number }>()
   for (let i = 0; i + 3 < bgra.length; i += 4) {

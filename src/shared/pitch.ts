@@ -1,9 +1,9 @@
-/** Mittlere Verzoegerung in Sekunden */
+/** Average delay in seconds */
 export const shiftDelay = (ratio: number): number => 0.045 + 0.034 * Math.max(0, ratio - 1)
 
-/** Aendert die Tonhoehe ohne das Tempo (WSOLA): kurze Stuecke werden schneller oder langsamer gelesen
- *  und an der Stelle ueberblendet, an der die Wellen am besten zusammenpassen.
- *  shortcut: kein Tiefpass vor dem Hochsetzen, ab etwa +7 Halbtoenen koennen hoechste Hoehen spiegeln. */
+/** Changes the pitch without the tempo (WSOLA): short pieces are read faster or slower
+ *  and crossfaded where the waves fit together best.
+ *  shortcut: no low-pass before pitching up, from about +7 semitones the highest treble can alias. */
 export class PitchShifter {
   ratio = 1
   private readonly size = 1 << 15
@@ -27,7 +27,7 @@ export class PitchShifter {
     this.old.start = this.now.start = this.written - this.lag(1)
   }
 
-  /** Abstand hinter dem Eingang: Lesen und Vergleichen duerfen nie auf Ton greifen, der noch nicht da ist */
+  /** Distance behind the input: reading and comparing must never touch sound that is not there yet */
   private lag(ratio: number): number {
     return Math.ceil(Math.max(ratio, 2 * ratio - 1) * this.half) + this.search * 2 + 8
   }
@@ -82,7 +82,7 @@ export class PitchShifter {
     this.now = { start: best, ratio }
   }
 
-  /** Kubisch zwischen den Abtastwerten */
+  /** Cubic between the samples */
   private read(ring: Float32Array, at: number): number {
     const i = Math.floor(at)
     const t = at - i

@@ -9,7 +9,7 @@ import type { LocalFiles } from './local'
 import type { WidgetSound } from './music/soundcloud'
 import type { MusicSource } from './music/source'
 
-/** YouTube verlangt von Desktop-Apps, sich ueber den Referer mit ihrer App-Kennung auszuweisen:
+/** YouTube asks desktop apps to identify themselves with their app ID in the referer:
  *  https://developers.google.com/youtube/terms/required-minimum-functionality */
 const APP_REFERER = 'https://app.kulisse.desktop/'
 
@@ -17,7 +17,7 @@ export class PlayerWindow {
   private readonly window: BrowserWindow
   private readonly ready: Promise<void>
   private latest = 0
-  /** Pause und Sprung koennen kommen, bevor der Titel ueberhaupt gefunden ist */
+  /** Pause and seek can arrive before the track has even been found */
   private wish = { paused: false, at: 0 }
   private now: { track: Track; key: number; volume: number; fade: number; level: number; tried: Set<string> } | undefined
   private readonly asked = new Map<number, (sounds: WidgetSound[]) => void>()
@@ -48,7 +48,7 @@ export class PlayerWindow {
     void this.window.loadURL(url)
   }
 
-  /** Beim Beenden schliesst Electron dieses Fenster manchmal vor der Oberflaeche */
+  /** On quit Electron sometimes closes this window before the interface */
   get gone(): boolean {
     return this.window.isDestroyed()
   }
@@ -71,12 +71,12 @@ export class PlayerWindow {
     this.send({ type: 'leave', ...fade })
     this.emit({ type: 'state', key, state: 'loading' })
     if (track.source === 'spotify' && !track.match) {
-      // Beim schnellen Weiterschalten nicht fuer jeden Titel suchen
+      // When skipping fast, do not search for every track
       await new Promise((go) => setTimeout(go, 250))
       if (this.latest !== key) return {}
     }
     const { source, found } = await this.resolve(track)
-    // Inzwischen kann schon der naechste Titel gewaehlt sein
+    // The next track may have been chosen by now
     if (this.latest !== key) return found
     this.now = { track: { ...track, ...(track.cover ? {} : found) }, key, volume, fade: fade.in, level, tried: new Set(source.kind === 'youtube' ? [source.id] : []) }
     await this.ready
@@ -138,7 +138,7 @@ export class PlayerWindow {
     })
   }
 
-  /** Windows nimmt nur Bilder aus dem Netz oder als Daten, nicht ueber kulisse:// */
+  /** Windows only takes images from the web or as data, not through kulisse:// */
   private async artwork({ source, ref, cover }: Track): Promise<string | undefined> {
     if (source !== 'local' || !cover) return cover
     const picture = await this.local.cover(ref).catch(() => undefined)

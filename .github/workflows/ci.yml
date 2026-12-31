@@ -1,0 +1,15 @@
+name: CI
+on:
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'website/**']
+  push:
+    branches-ignore: [main]
+    paths-ignore: ['**.md', 'docs/**', 'website/**']
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml

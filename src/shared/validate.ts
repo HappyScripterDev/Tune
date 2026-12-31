@@ -1,7 +1,7 @@
 import { BLEND_MODES, BLEND_SECONDS, defaultBlend } from './blend'
 import { parseLink } from './links'
 import { BANDS, defaultSound, GAIN, PITCH, starters, TEMPO } from './sound'
-import type { ArtistRef, Backup, BarState, Blend, Collection, ErrorCode, Fade, Heard, Library, LyricLine, Mix, OwnPlaylist, PlayerEvent, PlayState, Presence, Session, Settings, Sound, SoundProfile, Source, Track, YearStats } from './types'
+import type { ArtistRef, Backup, BarState, Blend, Collection, ErrorCode, Fade, Heard, Library, LyricLine, Mix, OwnPlaylist, PlayerEvent, PlayState, Presence, Session, Settings, Size, Sound, SoundProfile, Source, Track, YearStats } from './types'
 
 type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -68,7 +68,12 @@ const cleanPlaylist = (v: unknown): OwnPlaylist | null => {
   }
 }
 
-export const defaultSettings: Settings = { language: 'de', reduceMotion: false, wallpaper: false, folders: [], volume: 0.7, sound: defaultSound, blend: defaultBlend, bar: true, barLyrics: true, barAt: null, level: true, endless: true, discord: false, discordId: '' }
+export const SIZES: Size[] = ['small', 'normal', 'large']
+export const GLOWS: Settings['glow'][] = ['dim', 'normal', 'bright']
+export const LYRICS_SHIFT = 5
+const size = (v: unknown): Size => SIZES.find((s) => s === v) ?? 'normal'
+
+export const defaultSettings: Settings = { language: 'de', reduceMotion: false, wallpaper: false, folders: [], volume: 0.7, sound: defaultSound, blend: defaultBlend, bar: true, barLyrics: true, barAt: null, level: true, endless: true, discord: false, discordId: '', resume: true, tray: false, size: 'normal', beams: true, glow: 'normal', lyricsSize: 'normal', lyricsShift: 0, mixes: true }
 
 function cleanSound(v: unknown): Sound {
   const s = isObj(v) ? v : {}
@@ -91,7 +96,7 @@ const cleanHeard = (v: unknown): Heard | null => {
 }
 const cleanYear = (v: unknown): YearStats | null => (isObj(v) && Number.isInteger(v.year) ? { year: v.year as number, tracks: list(v.tracks, cleanHeard, 50000) } : null)
 
-/** Die aeltesten Messungen fallen zuerst weg */
+/** The oldest measurements go first */
 const cleanLevels = (v: unknown): Record<string, number> =>
   Object.fromEntries(Object.entries(isObj(v) ? v : {}).filter((e): e is [string, number] => e[0].length <= 1100 && typeof e[1] === 'number' && Number.isFinite(e[1])).slice(-5000))
 
@@ -108,7 +113,7 @@ const cleanMix = (v: unknown): Mix | null => {
 export function cleanSession(v: unknown): Session | null {
   if (!isObj(v)) return null
   const tracks = list(v.tracks, cleanTrack, 20000)
-  // Fehlt ein Titel, stimmen die Stellen nicht mehr
+  // If a track is missing, the positions no longer fit
   if (tracks.length === 0 || !Array.isArray(v.tracks) || tracks.length !== v.tracks.length) return null
   const place = (x: unknown): number | null => (Number.isInteger(x) && (x as number) >= 0 && (x as number) < tracks.length ? (x as number) : null)
   return { tracks, index: place(v.index) ?? 0, time: num(v.time, 0, 86400, 0), repeat: v.repeat === 'all' || v.repeat === 'one' ? v.repeat : 'off', shuffle: v.shuffle === true, original: [...new Set(list(v.original, place, 20000))] }
@@ -160,7 +165,7 @@ export function cleanLibrary(v: unknown): Library {
     playlists: list(o.playlists, cleanPlaylist, 2000),
     albums: list(o.albums, cleanCollection, 5000),
     history: list(o.history, cleanTrack, 100),
-    // Wer noch nie welche hatte, bekommt zwei zum Ausprobieren
+    // People who never had any get two to try out
     profiles: Array.isArray(o.profiles) ? list(o.profiles, cleanProfile, 100) : starters,
     stats: list(o.stats, cleanYear, 3),
     levels: cleanLevels(o.levels),
@@ -181,6 +186,14 @@ export function cleanLibrary(v: unknown): Library {
       endless: s.endless !== false,
       discord: s.discord === true,
       discordId: isDiscordId(s.discordId) ? s.discordId : '',
+      resume: s.resume !== false,
+      tray: s.tray === true,
+      size: size(s.size),
+      beams: s.beams !== false,
+      glow: GLOWS.find((g) => g === s.glow) ?? 'normal',
+      lyricsSize: size(s.lyricsSize),
+      lyricsShift: num(s.lyricsShift, -LYRICS_SHIFT, LYRICS_SHIFT, 0),
+      mixes: s.mixes !== false,
     },
   }
 }
@@ -189,7 +202,7 @@ const STATES: PlayState[] = ['idle', 'loading', 'playing', 'paused']
 const CODES: ErrorCode[] = ['offline', 'unplayable', 'bad-file', 'unknown']
 const ACTIONS = ['play', 'pause', 'next', 'previous'] as const
 
-/** Im Player-Fenster laufen Skripte von YouTube und SoundCloud, darum wird jede Meldung neu zusammengesetzt. */
+/** Scripts from YouTube and SoundCloud run in the player window, so every message is rebuilt from scratch. */
 export function cleanPlayerEvent(v: unknown): PlayerEvent | null {
   if (!isObj(v)) return null
   const seconds = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0

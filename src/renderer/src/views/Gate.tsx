@@ -24,7 +24,7 @@ function Field({ id, label, value, onChange, type = 'text', complete, wrong, foc
   )
 }
 
-/** Ohne Konto geht es nicht weiter. Das Konto liegt nur auf diesem PC. */
+/** Nothing goes on without an account. The account lives on this PC only. */
 export function Gate({ state, onDone }: { state: AccountState; onDone(): void }) {
   useScale()
   useFrame()
@@ -61,7 +61,7 @@ export function Gate({ state, onDone }: { state: AccountState; onDone(): void })
       <Background />
       <div className="drag fixed inset-x-0 top-0 h-14" />
       <main className="fixed inset-0">
-        <div aria-hidden className="absolute left-[calc(50%-var(--u)*430)] grid size-[calc(var(--u)*370)] -translate-y-1/2 place-items-center rounded-cover bg-[#131519] shadow-[0_24px_60px_rgb(0_0_0/0.45)]" style={{ top: '50%' }}><Sign className="size-[46%]" /></div>
+        <div aria-hidden className="absolute top-1/2 left-[calc(50%-var(--u)*400)] -translate-y-1/2"><Sign className="gate-logo size-[calc(var(--u)*300)]" /></div>
         <form key={String(fresh)} noValidate onSubmit={(e) => void submit(e)} className="absolute top-1/2 left-[calc(50%+var(--u)*10)] flex w-[calc(var(--u)*420)] -translate-y-1/2 flex-col gap-3.5">
           <h1 className="shadow-text text-name leading-tight font-medium tracking-[-0.02em]">{fresh ? t.register : t.login}</h1>
           <p className="shadow-text -mt-1.5 mb-1 text-small text-ink-2">{fresh ? t.registerHint : t.loginHint}{fresh && state.keeps && ` ${t.registerKeeps}`}</p>

@@ -13,6 +13,12 @@ const api: KulisseApi = {
     register: (email, password, name) => ipcRenderer.invoke('account:register', email, password, name),
     login: (email, password) => ipcRenderer.invoke('account:login', email, password),
     logout: () => ipcRenderer.invoke('account:logout'),
+    password: (old, next) => ipcRenderer.invoke('account:password', old, next),
+  },
+  system: {
+    autostart: () => ipcRenderer.invoke('system:autostart'),
+    setAutostart: (on) => ipcRenderer.invoke('system:set-autostart', on),
+    openData: () => ipcRenderer.invoke('system:open-data'),
   },
   update: {
     state: () => ipcRenderer.invoke('update:state'),
@@ -43,7 +49,7 @@ const api: KulisseApi = {
     onEvent: (listener) => listen<PlayerEvent>('player:event', listener),
   },
   sound: { tap: (mute) => ipcRenderer.invoke('sound:tap', mute) },
-  bar: { show: (state) => ipcRenderer.send('bar:state', state), lyrics: (lines) => ipcRenderer.send('bar:lyrics', lines), onAction: (listener) => listen<BarAction>('bar:action', listener) },
+  bar: { show: (state) => ipcRenderer.send('bar:state', state), lyrics: (lines) => ipcRenderer.send('bar:lyrics', lines), reset: () => ipcRenderer.invoke('bar:reset'), onAction: (listener) => listen<BarAction>('bar:action', listener) },
   window: {
     minimize: () => ipcRenderer.send('window:do', 'minimize'),
     toggleMaximize: () => ipcRenderer.send('window:do', 'maximize'),

@@ -12,7 +12,7 @@ export default defineConfig({
     build: {
       rollupOptions: {
         input: { app: resolve('src/preload/app.ts'), player: resolve('src/preload/player.ts'), bar: resolve('src/preload/bar.ts') },
-        // Preloads in einer Sandbox muessen CommonJS sein
+        // Preloads in a sandbox have to be CommonJS
         output: { format: 'cjs', entryFileNames: '[name].cjs' },
       },
     },
@@ -22,7 +22,7 @@ export default defineConfig({
     plugins: [
       react(),
       tailwindcss(),
-      // Der Websocket in der CSP ist nur fuer den Entwicklungsserver
+      // The websocket in the CSP is for the dev server only
       { name: 'strict-csp', apply: 'build', transformIndexHtml: (html) => html.replaceAll(" ws:", '') },
     ],
     build: { rollupOptions: { input: { index: resolve('src/renderer/index.html'), player: resolve('src/renderer/player.html'), bar: resolve('src/renderer/bar.html') } } },

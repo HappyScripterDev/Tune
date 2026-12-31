@@ -3,19 +3,19 @@ import type { Mix, Track } from '@shared/types'
 import { create } from 'zustand'
 import { useLibrary } from './library'
 
-/** So viele Kuenstler fragt Tune je Durchgang nach ihrer Musikrichtung */
+/** Tune asks for the genre of this many artists per round */
 const ASK = 15
 const RETRY = 10 * 60 * 1000
 
 export const useMixing = create<{ busy: boolean }>()(() => ({ busy: false }))
 
-/** `false`: kein Netz oder gebremst, spaeter noch einmal */
+/** `false`: offline or throttled, try again later */
 async function build(seed: string): Promise<boolean> {
   const all = taste(useLibrary.getState())
   const genres = { ...useLibrary.getState().genres }
   for (const { artist } of all.slice(0, ASK).filter((a) => genres[a.artist] === undefined)) {
     const r = await window.kulisse.music.genre(artist)
-    // Ohne Musikrichtung entstehen die anderen Mixtapes trotzdem
+    // The other mixtapes work without a genre
     if (!r.ok) break
     genres[artist] = r.value
   }
@@ -49,9 +49,10 @@ export const mixAgain = (): Promise<boolean> => run(String(Date.now()))
 export function initMixes(): void {
   let tried = ''
   const look = (): void => {
-    const { mixes, likes, history } = useLibrary.getState()
+    const { mixes, likes, history, settings } = useLibrary.getState()
+    if (!settings.mixes) return
     const day = today(new Date())
-    // Solange nichts entstanden ist, lohnt sich ein neuer Versuch nach jedem neuen Like oder Song
+    // As long as nothing came out, every new like or song is worth another try
     const state = `${day}:${mixes.items.length > 0 || likes.length + history.length}`
     if (Date.now() < blocked || tried === state || (mixes.day === day && mixes.items.length > 0)) return
     if (taste(useLibrary.getState()).length === 0) return
@@ -64,7 +65,7 @@ export function initMixes(): void {
   setInterval(look, 60 * 1000)
   let timer: ReturnType<typeof setTimeout> | undefined
   useLibrary.subscribe((s, before) => {
-    if (s.likes === before.likes && s.history === before.history) return
+    if (s.likes === before.likes && s.history === before.history && s.settings.mixes === before.settings.mixes) return
     clearTimeout(timer)
     timer = setTimeout(look, 4000)
   })

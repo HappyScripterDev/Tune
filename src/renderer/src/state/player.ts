@@ -14,12 +14,12 @@ interface Player {
   state: PlayState
   time: number
   duration: number
-  /** Zeitpunkt der letzten Zeitangabe, fuer fluessige Lyrics dazwischen */
+  /** When the last time was reported, for smooth lyrics in between */
   at: number
-  /** Wann der Einschlaf-Timer ausschaltet, als Uhrzeit */
+  /** When the sleep timer switches off, as clock time */
   sleepAt?: number
   play(tracks: Track[], index: number): void
-  /** Einzelner Song aus der Suche, danach passende Songs */
+  /** A single song from the search, matching songs after it */
   playWithRelated(track: Track): void
   toggle(): void
   next(): void
@@ -31,7 +31,7 @@ interface Player {
   cycleRepeat(): void
   add(tracks: Track[], where: 'next' | 'end'): void
   remove(key: number): void
-  /** 0 schaltet den Einschlaf-Timer ab */
+  /** 0 turns the sleep timer off */
   setSleep(minutes: number): void
 }
 
@@ -47,9 +47,9 @@ let looked: string | undefined
 let extended: number | undefined
 
 const api = () => window.kulisse.player
-/** Gelten die Effekte nur fuer diesen Titel, faengt der naechste wieder neutral an */
+/** If the effects only apply to this track, the next one starts neutral again */
 const dropsSound = (s: Sound): boolean => !s.keep && (s.tempo !== 1 || s.pitch !== 0 || s.reverb)
-/** SoundCloud kennt kein anderes Tempo */
+/** SoundCloud knows no other tempo */
 export const rateOf = (track: Track | undefined): number => (track?.source === 'soundcloud' ? 1 : useLibrary.getState().settings.sound.tempo)
 
 export const usePlayer = create<Player>()((set, get) => {
@@ -65,7 +65,7 @@ export const usePlayer = create<Player>()((set, get) => {
     return { queue: add(s.queue, tracks.filter((t) => !have.has(t.id)), 'end') }
   })
 
-  /** Beim letzten Titel schon passende Songs anhaengen, damit die Musik nicht aufhoert */
+  /** On the last track, add matching songs already so the music does not stop */
   const extend = async (): Promise<void> => {
     const { queue } = get()
     const now = current(queue)
@@ -88,7 +88,7 @@ export const usePlayer = create<Player>()((set, get) => {
     }
     const track = current(queue)?.track
     const key = ++seq
-    // Aus der Stille heraus gibt es nichts zu ueberblenden
+    // Out of silence there is nothing to fade over
     const quiet = why === 'skip' && !(loaded && isRunning(get().state))
     counted = false
     loaded = true
@@ -103,7 +103,7 @@ export const usePlayer = create<Player>()((set, get) => {
     else if (key === seq) failed(result.code)
   }
 
-  /** Kurz vor Schluss: den naechsten Song heraussuchen und rechtzeitig ueber den alten legen */
+  /** Shortly before the end: look up the next song and lay it over the old one in time */
   const lookAhead = (time: number, duration: number): void => {
     const { queue, state } = get()
     const following = next(queue, 'auto')
@@ -121,7 +121,7 @@ export const usePlayer = create<Player>()((set, get) => {
   const failed = (code: ErrorCode): void => {
     const { say } = useUi.getState()
     fails++
-    // Ohne Netz oder bei gebremster Suche hilft Weiterspringen nicht
+    // Skipping on does not help without a network or with a throttled search
     const stop = code === 'offline' || code === 'throttled'
     const following = next(get().queue, 'skip')
     if (stop || fails >= MAX_FAILS || !following) {
@@ -183,7 +183,7 @@ export const usePlayer = create<Player>()((set, get) => {
     toggle: () => {
       const { state, queue } = get()
       if (!current(queue)) return
-      // Nach dem Neustart geht es an der gemerkten Stelle weiter
+      // After a restart it goes on where it left off
       if (!loaded) return get().time > 0 ? get().seek(get().time) : void go(queue)
       const playing = isRunning(state)
       set({ state: playing ? 'paused' : 'playing', at: performance.now() })
@@ -230,7 +230,7 @@ export const usePlayer = create<Player>()((set, get) => {
       const before = get().queue
       const queue = remove(before, key)
       if (current(before)?.key !== key) return set({ queue })
-      // War Pause oder kommt nichts mehr, bleibt es still
+      // If it was paused or nothing follows, it stays silent
       if (isRunning(get().state) && before.index < queue.items.length) return void go(queue)
       api().command({ type: 'stop' })
       loaded = false

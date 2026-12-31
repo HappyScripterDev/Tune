@@ -1,7 +1,7 @@
 import { activeIndex } from '@shared/lyrics'
-import type { LyricLine } from '@shared/types'
+import type { LyricLine, Size } from '@shared/types'
 import { Captions, Maximize, Minimize } from 'lucide-react'
-import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type CSSProperties, memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { names } from '../format'
 import { useLoad, useNav, useReduce } from '../hooks'
 import { errorText, useT } from '../i18n'
@@ -68,7 +68,7 @@ export function NowView({ lyrics }: { lyrics: boolean }) {
 }
 const volumeNow = (): number => useLibrary.getState().settings.volume
 
-/** Riesige Lyrics ueber das ganze Fenster */
+/** Giant lyrics across the whole window */
 export function Karaoke() {
   const t = useT()
   const track = useCurrent()
@@ -93,6 +93,8 @@ export function Karaoke() {
   )
 }
 
+const SCALE: Record<Size, number> = { small: 0.8, normal: 1, large: 1.25 }
+
 function Lyrics({ big }: { big?: boolean }) {
   const t = useT()
   const track = useCurrent()!
@@ -112,6 +114,7 @@ function Synced({ lines, className, big }: { lines: LyricLine[]; className: stri
   const reduce = useReduce()
   const box = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
+  const { lyricsSize, lyricsShift } = useLibrary((s) => s.settings)
   const [at, setAt] = useState({ line: -1, word: -1 })
   const [shift, setShift] = useState(0)
   const [hand, setHand] = useState<number>()
@@ -119,7 +122,7 @@ function Synced({ lines, className, big }: { lines: LyricLine[]; className: stri
   useEffect(() => {
     let frame = 0
     const tick = (): void => {
-      const time = livePosition() + 0.05
+      const time = livePosition() + 0.05 + lyricsShift
       const line = activeIndex(lines, time)
       const words = lines[line]?.words
       const word = words ? activeIndex(words, time) : -1
@@ -128,7 +131,7 @@ function Synced({ lines, className, big }: { lines: LyricLine[]; className: stri
     }
     tick()
     return () => cancelAnimationFrame(frame)
-  }, [lines])
+  }, [lines, lyricsShift])
   useLayoutEffect(() => {
     const place = (): void => {
       const el = list.current?.children[Math.max(0, at.line)] as HTMLElement | undefined
@@ -137,8 +140,8 @@ function Synced({ lines, className, big }: { lines: LyricLine[]; className: stri
     place()
     addEventListener('resize', place)
     return () => removeEventListener('resize', place)
-  }, [at.line])
-  // Nach dem Blaettern von Hand kehrt der Text zur laufenden Zeile zurueck
+  }, [at.line, lyricsSize])
+  // After scrolling by hand the text returns to the current line
   useEffect(() => {
     if (hand === undefined) return
     const timer = setTimeout(() => setHand(undefined), 3500)
@@ -146,20 +149,20 @@ function Synced({ lines, className, big }: { lines: LyricLine[]; className: stri
   }, [hand])
 
   return (
-    <div ref={box} className={`${className} overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_7%,#000_24%,#000_70%,transparent_88%)]`} onWheel={(e) => {
+    <div ref={box} style={{ '--ly': SCALE[lyricsSize] } as CSSProperties} className={`${className} overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_7%,#000_24%,#000_70%,transparent_88%)]`} onWheel={(e) => {
       const min = box.current!.clientHeight * 0.42 - list.current!.offsetHeight
       const by = e.deltaY
       setHand((h) => Math.min(box.current!.clientHeight * 0.42, Math.max(min, (h ?? shift) - by)))
     }}>
       <div ref={list} className={reduce || hand !== undefined ? '' : 'transition-transform duration-400 ease-out'} style={{ transform: `translateY(${hand ?? shift}px)` }}>
-        {lines.map((line, i) => <Line key={i} big={big} line={line} active={i === at.line} far={hand !== undefined ? 0 : Math.min(4, Math.abs(i - Math.max(0, at.line)))} word={i === at.line ? at.word : -1} />)}
+        {lines.map((line, i) => <Line key={i} shift={lyricsShift} big={big} line={line} active={i === at.line} far={hand !== undefined ? 0 : Math.min(4, Math.abs(i - Math.max(0, at.line)))} word={i === at.line ? at.word : -1} />)}
       </div>
     </div>
   )
 }
-const Line = memo(({ line, active, far, word, big }: { big?: boolean; line: LyricLine; active: boolean; far: number; word: number }) => (
-  <button type="button" tabIndex={-1} data-big={big} data-active={active} data-far={far} onClick={() => usePlayer.getState().seek(line.start)}
-    className={`lyric shadow-text block w-full ${big ? 'py-[calc(var(--u)*20)] text-center text-[calc(var(--u)*66)] leading-[1.1] font-bold tracking-[-0.03em] text-balance' : 'py-[calc(var(--u)*13)] text-left text-[max(18px,calc(var(--u)*28))] leading-snug font-semibold tracking-[-0.01em]'}`}>
+const Line = memo(({ line, active, far, word, big, shift }: { shift: number; big?: boolean; line: LyricLine; active: boolean; far: number; word: number }) => (
+  <button type="button" tabIndex={-1} data-big={big} data-active={active} data-far={far} onClick={() => usePlayer.getState().seek(Math.max(0, line.start - shift))}
+    className={`lyric shadow-text block w-full ${big ? 'py-[calc(var(--u)*20)] text-center text-[calc(var(--u)*66*var(--ly))] leading-[1.1] font-bold tracking-[-0.03em] text-balance' : 'py-[calc(var(--u)*13)] text-left text-[max(16px,calc(var(--u)*28*var(--ly)))] leading-snug font-semibold tracking-[-0.01em]'}`}>
     {active && line.words ? line.words.map((w, i) => <span key={i} className="word" data-sung={i <= word}>{w.text}</span>) : line.text || <span aria-hidden>···</span>}
   </button>
 ))

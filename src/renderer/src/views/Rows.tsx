@@ -16,7 +16,7 @@ interface Props {
   onOpen(index: number): void
   menu?(index: number): MenuItem[]
   onKey?(event: KeyboardEvent, index: number): boolean
-  /** Spielt genau diese Zeile gerade? In der Warteschlange zaehlt die Stelle, sonst der Song. */
+  /** Is exactly this row playing? In the queue the position counts, elsewhere the song. */
   playingIndex?: number
 }
 const ROW = 84
@@ -28,7 +28,7 @@ export function Rows({ view, rows, onOpen, menu, onKey, playingIndex }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const rowHeight = Math.round(ROW * u)
   const [space, setSpace] = useState(420)
-  // Der Platz aendert sich auch ohne neue Fenstergroesse, zum Beispiel wenn der Mini-Player erscheint
+  // The space also changes without a new window size, for example when the mini player appears
   useLayoutEffect(() => {
     const watch = new ResizeObserver(() => setSpace(box.current!.clientHeight))
     watch.observe(box.current!)
@@ -51,7 +51,7 @@ export function Rows({ view, rows, onOpen, menu, onKey, playingIndex }: Props) {
   const move = (by: number): void => {
     const next = Math.max(0, Math.min(rows.length - 1, index + by))
     select(next)
-    // Eine Zeile Vorschau in Laufrichtung
+    // One row of preview in the direction of travel
     setFirst(Math.max(0, Math.min(last, next < top + 1 ? next - 1 : next > top + visible - 2 ? next - visible + 2 : top)))
   }
   const wheel = useWheel((by) => {

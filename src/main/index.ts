@@ -9,12 +9,13 @@ import { youtube } from './music/youtube'
 import { PlayerWindow } from './playerWindow'
 import { serve } from './protocol'
 import { Store } from './store'
+import { TrayIcon } from './tray'
 import { Updates } from './updates'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'kulisse', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
 app.setAppUserModelId('app.kulisse.desktop')
-// Bis Version 1.1 hiess die App Kulisse. Ordner und App-Kennung bleiben, damit Playlists und Verknuepfungen den neuen Namen ueberstehen.
+// Up to version 1.1 the app was called Kulisse. Folder and app ID stay, so playlists and shortcuts survive the new name.
 app.setPath('userData', process.env.KULISSE_DATA ? resolve(process.env.KULISSE_DATA) : join(app.getPath('appData'), 'kulisse'))
 
 const root = resolve(import.meta.dirname, '../renderer')
@@ -33,7 +34,7 @@ async function start(): Promise<void> {
     await accounts.load()
     await Promise.all([store.open(accounts.folder), local.load()])
   } catch {
-    dialog.showErrorBox('Tune', `Die Bibliothek lässt sich gerade nicht lesen. Schließe andere Programme, die sie benutzen, und starte Tune neu.\n\n${data}`)
+    dialog.showErrorBox('Tune', `${app.getLocale().startsWith('de') ? 'Die Bibliothek lässt sich gerade nicht lesen. Schließe andere Programme, die sie benutzen, und starte Tune neu.' : 'The library cannot be read right now. Close other programs that use it and start Tune again.'}\n\n${data}`)
     return app.quit()
   }
 
@@ -56,7 +57,7 @@ async function start(): Promise<void> {
   const player = new PlayerWindow(playerSession, preload, page('player.html'), youtube, local, (event) => {
     if (!window.isDestroyed()) window.webContents.send('player:event', event)
   })
-  // Einzige erlaubte Anfrage: die Oberflaeche darf den Ton des eigenen Players mithoeren, nie Mikrofon oder Bildschirm
+  // The only request allowed: the interface may listen to its own player, never to a microphone or screen
   let mute = false
   session.defaultSession.setPermissionRequestHandler((contents, permission, done) => done(contents === window.webContents && permission === 'display-capture'))
   session.defaultSession.setDisplayMediaRequestHandler((request, done) => {
@@ -74,7 +75,7 @@ async function start(): Promise<void> {
     void store.save(store.library).catch(() => {})
   })
   const discord = new Discord()
-  /** Laesst die Oberflaeche ihren letzten Stand sichern. Vor der Anmeldung gibt es nichts zu sichern. */
+  /** Lets the interface save its latest state. Before sign-in there is nothing to save. */
   const flush = (): Promise<void> => new Promise((done) => {
     if (!accounts.user || window.isDestroyed()) return done()
     const on = (event: Electron.IpcMainEvent): void => {
@@ -102,17 +103,25 @@ async function start(): Promise<void> {
   window.on('unmaximize', tell('window:maximized', false))
   window.once('ready-to-show', () => {
     if (!process.env.KULISSE_TEST) return window.show()
-    // Tests duerfen niemandem den Fokus wegnehmen
+    // Tests must not take anybody's focus
     window.setPosition(-5000, 0)
     window.showInactive()
   })
-  // Erst den letzten Stand sichern, dann schliessen
-  window.once('close', (event) => {
+  // Save the latest state first, then close
+  let quitting = false
+  let closing = false
+  const tray = new TrayIcon(window, join(root, 'icon.png'), () => app.quit())
+  app.on('before-quit', () => (quitting = true))
+  window.on('close', (event) => {
     event.preventDefault()
     window.hide()
+    if (!quitting && accounts.user && store.library.settings.tray) return tray.show(store.library.settings.language)
+    if (closing) return
+    closing = true
     void flush().then(() => !window.isDestroyed() && window.destroy())
   })
   window.on('closed', () => {
+    tray.remove()
     bar.destroy()
     discord.close()
     player.destroy()
@@ -125,6 +134,7 @@ async function start(): Promise<void> {
 if (app.requestSingleInstanceLock()) {
   app.on('second-instance', () => {
     if (main?.isMinimized()) main.restore()
+    else main?.show()
     main?.focus()
   })
   void app.whenReady().then(start)

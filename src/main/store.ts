@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import type { Library, Session } from '@shared/types'
 import { cleanLibrary, cleanSession } from '@shared/validate'
 
-/** Virenscanner sperren Dateien gern fuer einen Moment */
+/** Virus scanners like to lock files for a moment */
 export async function patiently<T>(run: () => Promise<T>): Promise<T> {
   for (let left = 4; ; left--) {
     try {
@@ -31,7 +31,7 @@ export class Store {
     return join(this.dir, 'library.json')
   }
 
-  /** Jedes Konto hat seinen eigenen Ordner. Ein neues uebernimmt nur die Sprache. */
+  /** Every account has its own folder. A new one only takes over the language. */
   async open(folder: string): Promise<void> {
     const { language } = this.library.settings
     await this.queue
@@ -45,19 +45,19 @@ export class Store {
   private async load(): Promise<void> {
     for (const path of [this.file, `${this.file}.bak`]) {
       if (!existsSync(path)) continue
-      // Lesefehler brechen ab: mit leerer Bibliothek weiterzumachen wuerde die gute Datei ueberschreiben
+      // Read errors abort: carrying on with an empty library would overwrite the good file
       const text = await patiently(() => readFile(path, 'utf8'))
       try {
         this.library = cleanLibrary(JSON.parse(text))
         return
       } catch {
-        // Beschaedigte Datei aufheben statt ueberschreiben, dann die Sicherung versuchen
+        // Keep the damaged file instead of overwriting it, then try the backup
         await copyFile(path, join(this.dir, `library.defekt-${Date.now()}.json`)).catch(() => {})
       }
     }
   }
 
-  /** Eine kaputte Sitzung kostet nur die Warteschlange, darum startet Tune dann einfach leer */
+  /** A broken session only costs the queue, so Tune simply starts empty */
   private async loadSession(): Promise<void> {
     this.session = await readFile(join(this.dir, 'session.json'), 'utf8').then((text) => cleanSession(JSON.parse(text)), () => null).catch(() => null)
   }
@@ -72,7 +72,7 @@ export class Store {
     return run
   }
 
-  /** Erst Nebendatei, dann umbenennen: ein Absturz laesst immer eine heile Datei zurueck. */
+  /** Side file first, then rename: a crash always leaves a whole file behind. */
   save(library: Library): Promise<void> {
     this.library = library
     const { file } = this

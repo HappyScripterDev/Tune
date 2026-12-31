@@ -6,7 +6,7 @@ const bar = {
   onLyrics: (run: (lines: LyricLine[] | null) => void) => void ipcRenderer.on('bar:lyrics', (_event, lines) => run(lines)),
   onOpen: (run: (open: boolean, top: boolean) => void) => void ipcRenderer.on('bar:open', (_event, open, top) => run(open, top)),
   act: (action: BarAction | 'restore') => ipcRenderer.send('bar:do', action),
-  /** Abstand zum Anfang des Ziehens */
+  /** Distance from where the drag started */
   move: (dx: number, dy: number, done: boolean) => ipcRenderer.send('bar:move', dx, dy, done),
 }
 export type BarBridge = typeof bar

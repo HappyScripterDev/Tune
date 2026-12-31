@@ -6,13 +6,13 @@ import { useUi } from './ui'
 
 const EVERY = 6 * 3600 * 1000
 
-/** Alben und einzelne Songs bekommen keine neuen Titel */
+/** Albums and single songs get no new tracks */
 export const isLiving = (url: string, tracks: Track[]): boolean => {
   const link = parseLink(url)
   return link?.source === 'soundcloud' ? tracks.length > 1 : link?.kind === 'playlist'
 }
 
-/** Haengt neue Titel an. Selbst geloeschte kommen nicht wieder, und geloescht wird hier nie. */
+/** Adds new tracks. Ones you deleted do not come back, and nothing is ever deleted here. */
 async function refresh(id: string): Promise<{ added: number } | { code: ErrorCode }> {
   const link = useLibrary.getState().playlists.find((p) => p.id === id)?.link
   if (!link) return { added: 0 }
@@ -36,7 +36,7 @@ export function initSync(): void {
     for (const { id, title, link } of useLibrary.getState().playlists) {
       if (!link) continue
       const r = await refresh(id)
-      // Ohne Netz oder bei gebremster Suche haben auch die anderen keine Chance
+      // Without a network or with a throttled search the others have no chance either
       if ('code' in r && (r.code === 'offline' || r.code === 'throttled')) return
       if ('added' in r && r.added > 0) useUi.getState().say(texts().newTracks(r.added, title))
       await new Promise((go) => setTimeout(go, 2000))
